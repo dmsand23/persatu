@@ -1,0 +1,5 @@
+{ "tampil": true,
+  "berita": [
+    { "judul": "Contoh berita 1", "tanggal": "2026-12-01", "ringkas": "Ganti dengan ringkasan berita.", "link": "", "tampil": true },
+    { "judul": "Berita yang disembunyikan", "tanggal": "2026-11-20", "ringkas": "Tidak tampil karena tampil=false.", "tampil": false }
+  ] }
