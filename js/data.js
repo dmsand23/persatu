@@ -5,7 +5,7 @@ const PT={
   async j(p){const r=await fetch(p);if(!r.ok)throw new Error("Gagal memuat "+p);return r.json()},
   // ambil dari database (api/db.js); kalau belum ada / belum terhubung, pakai file JSON bawaan
   async get(k,f){try{const r=await fetch("/api/db?k="+k,{cache:"no-store"});if(r.ok){const d=await r.json();if(d)return d}}catch(e){}return this.j(f)},
-  meta(){return this._m||(this._m=this.get("musim","musim.json"))},
+  meta(){return this._m||(this._m=this.get("musim","data/musim.json"))},
   season(id){const n=id.replace("/","-");this._s=this._s||{};return this._s[id]||(this._s[id]=this.get("s-"+n,n+".json"))},
   async all(){const m=await this.meta();return Promise.all(m.musim.map(s=>this.season(s)))},
   q:k=>new URLSearchParams(location.search).get(k),
