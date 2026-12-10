@@ -1,0 +1,30 @@
+{
+  "id": "2025/2026",
+  "arsip": { "klasemen": false, "jadwal": false, "pertandingan": false, "pemain": false, "statistik": false },
+  "pemainPer": "2026-12-01",
+  "klasemen": [
+    { "tim": "Persatu Tuban", "m": 1, "mn": 1, "s": 0, "k": 0, "gm": 2, "gk": 1, "poin": 3 },
+    { "tim": "PS Contoh FC", "m": 1, "mn": 0, "s": 0, "k": 1, "gm": 1, "gk": 2, "poin": 0 }
+  ],
+  "pemain": [
+    { "id": "p1", "no": 1, "nama": "Kiper Contoh", "lengkap": "Kiper Contoh Satu", "pos": "GK", "foto": "", "tempat": "Tuban", "lahir": "1998-03-14", "tinggi": 182, "berat": 76 },
+    { "id": "p2", "no": 4, "nama": "Bek Contoh", "pos": "DF", "foto": "", "tempat": "Tuban", "lahir": "2000-07-02" },
+    { "id": "p3", "no": 8, "nama": "Gelandang Contoh", "pos": "MF", "foto": "", "tempat": "Bojonegoro", "lahir": "1999-11-21" },
+    { "id": "p4", "no": 9, "nama": "Striker Contoh", "pos": "FW", "foto": "", "tempat": "Lamongan", "lahir": "2001-01-30" }
+  ],
+  "matches": [
+    { "id": 1, "date": "2026-08-15", "time": "15:30", "home": "Persatu Tuban", "away": "PS Contoh FC", "venue": "Stadion Rangga Jaya Anoraga", "hs": 2, "as": 1,
+      "perangkat": { "Wasit": "Nama Wasit", "Asisten 1": "Nama", "Asisten 2": "Nama", "Wasit cadangan": "Nama" },
+      "report": "https://example.com/match-report",
+      "events": [
+        { "min": 23, "type": "gol", "team": "home", "pid": "p4", "nama": "Striker Contoh", "assist": "Gelandang Contoh" },
+        { "min": 40, "type": "kuning", "team": "home", "pid": "p2", "nama": "Bek Contoh" },
+        { "min": 55, "type": "gol", "team": "away", "nama": "Pemain Lawan" },
+        { "min": 67, "type": "gol", "team": "home", "pid": "p3", "nama": "Gelandang Contoh" }
+      ],
+      "lineup": {
+        "home": { "start": [ { "no": 1, "nama": "Kiper Contoh", "pid": "p1", "pos": "GK" }, { "no": 4, "nama": "Bek Contoh", "pid": "p2" }, { "no": 8, "nama": "Gelandang Contoh", "pid": "p3" }, { "no": 9, "nama": "Striker Contoh", "pid": "p4" } ], "subs": [] },
+        "away": { "start": [ { "no": 1, "nama": "Kiper Lawan" } ], "subs": [] } } },
+    { "id": 2, "date": "2026-12-20", "time": "19:00", "home": "PS Contoh FC", "away": "Persatu Tuban", "venue": "Stadion Contoh", "hs": null, "as": null }
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "id": "2024/2025",
+  "arsip": { "klasemen": true, "jadwal": true, "pertandingan": true, "pemain": false, "statistik": false },
+  "pemainPer": "2025-05-30",
+  "klasemen": [ { "tim": "Persatu Tuban", "m": 0, "mn": 0, "s": 0, "k": 0, "gm": 0, "gk": 0, "poin": 0 } ],
+  "pemain": [], "matches": []
+}
