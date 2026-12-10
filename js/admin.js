@@ -11,7 +11,7 @@ const login=()=>{app.innerHTML='<h1>Admin</h1><div class="box"><input id="pw" ty
   $("#go").onclick=async()=>{pw=f("pw");try{await post("ping",1);sessionStorage.setItem("pw",pw);start()}catch(e){$("#err").textContent=e.message}}};
 
 async function start(){
-const meta=await PT.meta(),B=await PT.get("berita","berita.json");B.berita=B.berita||[];
+const meta=await PT.meta(),B=await PT.get("berita","data/berita.json");B.berita=B.berita||[];
 let sid=meta.aktif,S=await PT.season(sid),tab="Berita",ed=null,EV=[];
 const sk=()=>"s-"+sid.replace("/","-"),sv=async(k,v)=>{try{await post(k,v);toast("Tersimpan ✓")}catch(e){toast(e.message,1)}};
 const today=()=>new Date().toISOString().slice(0,10);
