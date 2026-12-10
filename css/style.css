@@ -1,4 +1,4 @@
-:root{--biru:#0b2a5b;--emas:#f2b705;--bg:#f5f6fa;--ink:#16203a;--garis:#d9dce6;--putih:#fff}
+:root{--biru:#0a5a2b;--emas:#f5c400;--bg:#f5f6fa;--ink:#16203a;--garis:#d9dce6;--putih:#fff}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "DM Sans",system-ui,sans-serif}
 h1,h2,h3,.nav a{font-family:"DM Sans",sans-serif;font-weight:800;letter-spacing:-.01em}
@@ -11,9 +11,9 @@ header{background:var(--biru);color:#fff;position:sticky;top:0;z-index:5}
 .nav{display:flex;gap:.2rem;flex-wrap:wrap}
 .nav a{color:#fff;text-decoration:none;padding:.4rem .6rem;font-size:.92rem;font-weight:700}
 .nav a.on{color:var(--emas);border-bottom:3px solid var(--emas)}
-.ticker{background:var(--emas);color:var(--biru);overflow:hidden;white-space:nowrap;font:700 .85rem "DM Sans",sans-serif;padding:.4rem 0}
+.ticker{background:var(--emas);color:var(--biru);overflow:hidden;white-space:nowrap;font:700 .85rem "DM Sans",sans-serif;letter-spacing:.14em;padding:.45rem 0;user-select:none;-webkit-user-select:none}
 .ticker .trk{display:inline-block;animation:run 100s linear infinite}
-.ticker span{padding:0 1.2rem}
+.ticker span{padding:0 1rem}
 @keyframes run{to{transform:translateX(-50%)}}
 @media(prefers-reduced-motion:reduce){.ticker .trk{animation-duration:120s}}
 .tabs{display:flex;gap:.5rem;flex-wrap:wrap;margin:0 0 1rem}
@@ -43,3 +43,11 @@ header{background:var(--biru);color:#fff;position:sticky;top:0;z-index:5}
 dl{display:grid;grid-template-columns:10rem 1fr;gap:.3rem}dt{color:#5b6479}dd{margin:0}
 footer{text-align:center;padding:2rem 1rem;font-size:.85rem;color:#5b6479}
 @media(max-width:600px){.two{grid-template-columns:1fr}.match{grid-template-columns:1fr auto 1fr;font-size:.95rem}}
+
+.brand{flex:0 0 100%;display:flex;align-items:center;gap:.7rem;color:#fff;text-decoration:none}
+.brand img{height:48px}
+.wm{display:flex;flex-direction:column;line-height:1}
+.wm b{font:800 1.5rem "DM Sans",sans-serif;letter-spacing:-.01em}
+.wm i{color:var(--emas);font-style:normal}
+.wm small{font:700 .66rem "DM Sans",sans-serif;letter-spacing:.55em;color:var(--emas);margin-top:.3rem}
+.ticker .st{width:.85rem;height:.85rem;fill:currentColor;vertical-align:-.1em}
