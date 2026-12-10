@@ -12,7 +12,7 @@ header{background:var(--biru);color:#fff;position:sticky;top:0;z-index:5}
 .nav a{color:#fff;text-decoration:none;padding:.4rem .6rem;font-size:.92rem;font-weight:700}
 .nav a.on{color:var(--emas);border-bottom:3px solid var(--emas)}
 .ticker{background:var(--emas);color:var(--biru);overflow:hidden;white-space:nowrap;font:700 .85rem "DM Sans",sans-serif;padding:.4rem 0}
-.ticker .trk{display:inline-block;animation:run 150s linear infinite}
+.ticker .trk{display:inline-block;animation:run 100s linear infinite}
 .ticker span{padding:0 1.2rem}
 @keyframes run{to{transform:translateX(-50%)}}
 @media(prefers-reduced-motion:reduce){.ticker .trk{animation-duration:120s}}
