@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex"><title>Admin · Persatu Tuban</title><link rel="stylesheet" href="style.css">
+<meta name="robots" content="noindex"><title>Admin · Persatu Tuban</title><link rel="stylesheet" href="css/style.css">
 <style>
 label{display:block;font-size:.9rem;color:#5b6479}
 input,select,textarea{width:100%;padding:.5rem;margin:.2rem 0 .7rem;border:1px solid var(--garis);border-radius:4px;font:inherit;background:#fff;color:var(--ink)}
@@ -10,5 +10,10 @@ label input[type=checkbox]{width:auto;margin-right:.4rem}textarea{min-height:5re
 .row{display:flex;gap:.5rem;align-items:center;justify-content:space-between}.row select{width:auto}
 #tb{overflow-x:auto}.tbl input{margin:0;padding:.3rem;min-width:3.2rem}
 </style></head>
-<body><main id="app" class="wrap"></main>
-<script src="data.js"></script><script src="admin.js"></script></body></html>
+<body><main id="app" class="wrap"><p>Memuat admin...</p></main>
+<script>
+function tampil(t){var a=document.getElementById("app");a.innerHTML='<pre style="white-space:pre-wrap;color:#b00020;font-weight:700">'+t+'</pre>'}
+window.onerror=function(m,s,l,c){tampil("ERROR JS: "+m+"\n"+(s||"")+" baris "+l)};
+window.addEventListener("unhandledrejection",function(e){tampil("ERROR: "+(e.reason&&e.reason.message||e.reason))});
+</script>
+<script src="js/data.js" onerror="tampil('File js/data.js tidak bisa dimuat')"></script><script src="js/admin.js" onerror="tampil('File js/admin.js tidak bisa dimuat')"></script></body></html>
