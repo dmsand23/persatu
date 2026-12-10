@@ -1,6 +1,7 @@
 (()=>{
+  const ic=document.createElement("link");ic.rel="icon";ic.href="/assets/logo.png";document.head.appendChild(ic);
   const f=document.createElement("link");f.rel="stylesheet";
-  f.href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700;800&display=swap";document.head.appendChild(f);
+  f.href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700;800&display=swap";document.head.appendChild(f);
   const nav=[["index","Beranda"],["jadwal","Jadwal"],["pemain","Pemain"],["statistik","Statistik"],["sejarah","Sejarah"],["arsip","Arsip"],["tentang","Tentang"]];
   const alias={match:"jadwal",player:"pemain"};
   let cur=(location.pathname.split("/").pop()||"index").replace(".html","")||"index";cur=alias[cur]||cur;
