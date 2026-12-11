@@ -8,8 +8,12 @@ const PT={
   meta(){return this._m||(this._m=this.get("musim","data/musim.json"))},
   season(id){const n=id.replace("/","-");this._s=this._s||{};return this._s[id]||(this._s[id]=this.get("s-"+n,"data/musim/"+n+".json"))},
   async all(){const m=await this.meta();return Promise.all(m.musim.map(s=>this.season(s)))},
+  kc:{"Persatu Tuban":{logo:"/assets/logo.png"}},
+  async klub(){if(!this._k){let k={};try{k=await this.get("klub","data/klub.json")}catch(e){}this._k={"Persatu Tuban":{logo:"/assets/logo.png"},...k};this.kc=this._k}return this._k},
+  ronde:m=>m.ronde&&m.ronde.v?m.ronde.j+" "+m.ronde.v:"",
+  kl:s=>{const k=s.klasemen||[];return k.length&&k[0].baris?k:(k.length?[{nama:"",baris:k}]:[])},
   q:k=>new URLSearchParams(location.search).get(k),
-  tgl:d=>new Date(d+"T00:00").toLocaleDateString("id-ID",{weekday:"long",day:"numeric",month:"long",year:"numeric"}),
+  tgl:d=>new Date(d+"T00:00").toLocaleDateString("id-ID",{day:"numeric",month:"long",year:"numeric"}),
   usia(d){const b=new Date(d),n=new Date();let a=n.getFullYear()-b.getFullYear();
     if(n<new Date(n.getFullYear(),b.getMonth(),b.getDate()))a--;return a}
 };

@@ -7,11 +7,13 @@ PT.stats=s=>{const o={},g=i=>o[i]||(o[i]={laga:0,gol:0,kuning:0,merah:0,cs:0});
     (L.subs||[]).forEach(p=>{if(p.pid&&p.masuk)g(p.pid).laga++});
     (m.events||[]).forEach(e=>{if(e.team===sd&&e.pid&&["gol","kuning","merah"].includes(e.type))g(e.pid)[e.type]++})});
   return o};
-PT.klasemen=r=>`<table class="tbl"><tr><th>#</th><th>Tim</th><th>M</th><th>M</th><th>S</th><th>K</th><th>GM</th><th>GK</th><th>Poin</th></tr>${
-  r.map((x,i)=>`<tr${x.tim===PT.CLUB?' style="font-weight:700;background:#fff7d6"':""}><td>${i+1}</td><td>${x.tim}</td><td>${x.m}</td><td>${x.mn}</td><td>${x.s}</td><td>${x.k}</td><td>${x.gm}</td><td>${x.gk}</td><td>${x.poin}</td></tr>`).join("")}</table>`;
+PT.klasemen=r=>`<table class="tbl kl"><tr><th>#</th><th>Klub</th><th>Mn</th><th>M</th><th>S</th><th>K</th><th>MG</th><th>KG</th><th>MG–KG</th><th>Poin</th></tr>${
+  r.map((x,i)=>{const L=(PT.kc[x.tim]||{}).logo,sg=x.gm-x.gk;return `<tr${x.tim===PT.CLUB?' class="us"':""}><td>${i+1}</td><td class="kn"><div>${L?`<img src="${L}" alt="">`:""}<span>${x.tim}</span></div></td><td>${x.m}</td><td>${x.mn}</td><td>${x.s}</td><td>${x.k}</td><td>${x.gm}</td><td>${x.gk}</td><td>${sg>0?"+"+sg:sg}</td><td><b>${x.poin}</b></td></tr>`}).join("")}</table>`;
+PT.klasemenSemua=s=>PT.kl(s).map(t=>`${t.nama?`<h3 class="kt">${t.nama}</h3>`:""}${PT.klasemen(t.baris)}`).join("")||'<p class="note">Belum ada data.</p>';
 PT.matchList=(ms,sid,link)=>ms.length?ms.map(m=>{
-  const sk=m.hs==null?m.time:`${m.hs} - ${m.as}`,
-  t=`<span>${m.home}</span><span class="sk">${sk}</span><span>${m.away}</span><small>${PT.tgl(m.date)} · ${m.venue}</small>`;
+  const lo=n=>{const L=(PT.kc[n]||{}).logo;return L?`<img class="ml" src="${L}" alt="">`:""},
+  sk=m.hs==null?m.time:`${m.hs} - ${m.as}`,rd=PT.ronde(m),
+  t=`<span class="tn">${lo(m.home)}${m.home}</span><span class="sk">${sk}</span><span class="tn r">${m.away}${lo(m.away)}</span><small>${rd?rd+" · ":""}${PT.tgl(m.date)} · ${m.venue}</small>`;
   return link?`<a class="match" href="match?s=${encodeURIComponent(sid)}&id=${m.id}">${t}</a>`:`<div class="match">${t}</div>`}).join(""):'<p class="note">Belum ada data.</p>';
 PT.players=(s,sid)=>{const order=["GK","DF","MF","FW"];
   return order.map(k=>{const l=s.pemain.filter(p=>p.pos===k).sort((a,b)=>a.no-b.no);

@@ -3,6 +3,15 @@ const app=$("#app"),E=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&
 f=i=>$("#"+i).value,T=()=>$("#tb"),
 inp=(i,l,t="text",v="")=>`<label>${l}<input id="${i}" type="${t}" value="${E(v)}"></label>`;
 let pw=sessionStorage.getItem("pw")||"";
+const fotoF=(i,l,v="")=>`<label>${l}<input id="${i}" type="text" value="${E(v)}" placeholder="Tempel link gambar, atau unggah file di bawah"></label><input type="file" accept="image/png,image/jpeg,image/webp,image/gif" data-for="${i}">${v?`<img class="pv" src="${E(v)}" alt="">`:""}`,
+b64=b=>new Promise(r=>{const x=new FileReader();x.onload=()=>r(x.result.split(",")[1]);x.readAsDataURL(b)}),
+shrink=async f=>{if(f.type==="image/gif")return b64(f);const bm=await createImageBitmap(f),k=Math.min(1,900/Math.max(bm.width,bm.height)),c=document.createElement("canvas");c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);c.getContext("2d").drawImage(bm,0,0,c.width,c.height);const b=await new Promise(r=>c.toBlob(r,f.type,.88));return b64(b&&b.size<f.size?b:f)},
+upImg=async inp=>{const f0=inp.files[0];if(!f0)return;
+  if(!/^image\/(png|jpeg|webp|gif)$/.test(f0.type))return toast("Format harus PNG, JPG, WEBP, atau GIF",1);
+  try{toast("Mengunggah...");const d=await shrink(f0);
+    const r=await fetch("/api/img",{method:"POST",headers:{"content-type":"application/json","x-admin":pw},body:JSON.stringify({f:f0.name,t:f0.type,d})});
+    if(!r.ok){const j=await r.json().catch(()=>({}));throw new Error(j.error||"Gagal mengunggah ("+r.status+")")}
+    $("#"+inp.dataset.for).value="/img/"+encodeURIComponent(f0.name);toast("Terunggah ✓ "+f0.name)}catch(e){toast(e.message,1)}};
 const post=async(k,v)=>{const r=await fetch("/api/db",{method:"POST",headers:{"content-type":"application/json","x-admin":pw},body:JSON.stringify({k,v})});
   if(r.status===401)throw new Error("Password salah");
   if(!r.ok)throw new Error("Gagal ("+r.status+"). Cek koneksi database di Vercel.")};
@@ -11,7 +20,8 @@ const login=()=>{app.innerHTML='<h1>Admin</h1><div class="box"><input id="pw" ty
   $("#go").onclick=async()=>{pw=f("pw");try{await post("ping",1);sessionStorage.setItem("pw",pw);start()}catch(e){$("#err").textContent=e.message}}};
 
 async function start(){
-const meta=await PT.meta(),B=await PT.get("berita","data/berita.json");B.berita=B.berita||[];
+const meta=await PT.meta(),B=await PT.get("berita","data/berita.json");B.berita=B.berita||[];let K={};try{K=await PT.get("klub","data/klub.json")}catch(e){}
+app.onchange=e=>{if(e.target.dataset&&e.target.dataset.for)upImg(e.target)};
 let sid=meta.aktif,S=await PT.season(sid),tab="Berita",ed=null,EV=[];
 const sk=()=>"s-"+sid.replace("/","-"),sv=async(k,v)=>{try{await post(k,v);toast("Tersimpan ✓")}catch(e){toast(e.message,1)}};
 const today=()=>new Date().toISOString().slice(0,10);
@@ -19,24 +29,33 @@ const today=()=>new Date().toISOString().slice(0,10);
 const V={
 Berita(){
   T().innerHTML=`<label><input type="checkbox" id="bt" ${B.tampil!==false?"checked":""}> Tampilkan berita di Beranda</label>
-  <div class="box"><h3>Tambah berita</h3>${inp("bj","Judul")}${inp("bd","Tanggal","date",today())}<label>Ringkasan<textarea id="br"></textarea></label>${inp("bl","Link (opsional)")}<button class="btn" id="ba">Tambah</button></div>
+  <div class="box"><h3>Tambah berita</h3>${inp("bj","Judul")}${inp("bd","Tanggal","date",today())}<label>Ringkasan<textarea id="br"></textarea></label>${inp("bl","Link (opsional)")}${fotoF("bg","Gambar (opsional)")}<button class="btn" id="ba">Tambah</button></div>
   ${B.berita.map((b,i)=>`<div class="box"><b>${E(b.judul)}</b> <small>${b.tanggal}${b.tampil===false?" · disembunyikan":""}</small><br><button class="btn s" data-a="tog" data-i="${i}">${b.tampil===false?"Tampilkan":"Sembunyikan"}</button> <button class="btn s" data-a="del" data-i="${i}">Hapus</button></div>`).join("")}
   <button class="btn" id="sv">Simpan berita</button>`;
   $("#bt").onchange=e=>B.tampil=e.target.checked;
-  $("#ba").onclick=()=>{if(!f("bj"))return toast("Judul wajib diisi",1);B.berita.unshift({judul:f("bj"),tanggal:f("bd"),ringkas:f("br"),link:f("bl"),tampil:true});draw()};
+  $("#ba").onclick=()=>{if(!f("bj"))return toast("Judul wajib diisi",1);B.berita.unshift({judul:f("bj"),tanggal:f("bd"),ringkas:f("br"),link:f("bl"),gambar:f("bg"),tampil:true});draw()};
   T().onclick=e=>{const d=e.target.dataset,i=+d.i;if(d.a==="tog")B.berita[i].tampil=B.berita[i].tampil===false;if(d.a==="del")B.berita.splice(i,1);if(d.a)draw()};
   $("#sv").onclick=()=>sv("berita",B)},
 
+Klub(){const names=Object.keys(K);
+  T().innerHTML=`<div class="box"><h3>${ed?"Edit":"Tambah"} klub</h3>${inp("kn","Nama klub","text",ed||"")}${fotoF("kl","Logo",ed?(K[ed]||{}).logo:"")}<button class="btn" id="ka">${ed?"Update":"Tambah"}</button>${ed?' <button class="btn s" id="kc">Batal</button>':""}</div>
+  <p class="note">Logo dipakai di klasemen, jadwal, dan halaman pertandingan. Logo Persatu Tuban otomatis memakai assets/logo.png.</p>
+  ${names.map(n=>`<div class="box row"><span>${K[n].logo?`<img class="pv" style="display:inline;vertical-align:middle;margin:0 .5rem 0 0" src="${E(K[n].logo)}" alt="">`:""}${E(n)}</span><span><button class="btn s" data-a="ed" data-n="${E(n)}">Edit</button> <button class="btn s" data-a="del" data-n="${E(n)}">Hapus</button></span></div>`).join("")}
+  <button class="btn" id="sv">Simpan klub</button>`;
+  $("#ka").onclick=()=>{const n=f("kn").trim();if(!n)return toast("Nama klub wajib diisi",1);if(ed&&ed!==n)delete K[ed];K[n]={logo:f("kl")};ed=null;draw()};
+  T().onclick=e=>{const d=e.target.dataset;if(d.a==="ed"){ed=d.n;draw()}if(d.a==="del"&&confirm("Hapus klub ini?")){delete K[d.n];draw()}if(e.target.id==="kc"){ed=null;draw()}};
+  $("#sv").onclick=()=>sv("klub",K)},
+
 Pemain(){const P=S.pemain,p=ed!==null?P[ed]:{};
   T().innerHTML=`<div class="box"><h3>${ed!==null?"Edit":"Tambah"} pemain</h3>
-  ${inp("pn","No punggung","number",p.no)}${inp("pm","Nama panggilan (tampil di daftar)","text",p.nama)}${inp("pl","Nama lengkap","text",p.lengkap)}
+  <label>No punggung<select id="pn"><option value="">Pilih</option>${Array.from({length:99},(_,i)=>`<option ${p.no===i+1?"selected":""}>${i+1}</option>`).join("")}</select></label>${inp("pm","Nama panggilan (tampil di daftar)","text",p.nama)}${inp("pl","Nama lengkap","text",p.lengkap)}
   <label>Posisi<select id="pp">${Object.entries(PT.POS).map(([k,v])=>`<option value="${k}" ${p.pos===k?"selected":""}>${v}</option>`).join("")}</select></label>
-  ${inp("pf","Foto (link gambar, opsional)","text",p.foto)}${inp("pt","Tempat lahir","text",p.tempat)}${inp("pb","Tanggal lahir","date",p.lahir)}${inp("ph","Tinggi cm (opsional)","number",p.tinggi)}${inp("pwb","Berat kg (opsional)","number",p.berat)}
+  ${fotoF("pf","Foto",p.foto)}${inp("pt","Tempat lahir (opsional)","text",p.tempat)}${inp("pb","Tanggal lahir (opsional)","date",p.lahir)}${inp("ph","Tinggi cm (opsional)","number",p.tinggi)}${inp("pwb","Berat kg (opsional)","number",p.berat)}
   <button class="btn" id="pa">${ed!==null?"Update":"Tambah"}</button>${ed!==null?' <button class="btn s" id="pc">Batal</button>':""}</div>
   ${inp("pr","Data pemain per","date",S.pemainPer)}
   ${P.map((x,i)=>({x,i})).sort((a,b)=>a.x.no-b.x.no).map(({x,i})=>`<div class="box"><b>${x.no}</b> ${E(x.nama)} <small>${PT.POS[x.pos]}</small> <button class="btn s" data-a="ed" data-i="${i}">Edit</button> <button class="btn s" data-a="del" data-i="${i}">Hapus</button></div>`).join("")}
   <button class="btn" id="sv">Simpan pemain</button>`;
-  $("#pa").onclick=()=>{if(!f("pm")||!f("pn")||!f("pb"))return toast("No, nama, dan tanggal lahir wajib diisi",1);
+  $("#pa").onclick=()=>{if(!f("pm")||!f("pn"))return toast("No punggung dan nama wajib diisi",1);
     const o={id:p.id||"p"+Date.now().toString(36),no:+f("pn"),nama:f("pm"),lengkap:f("pl")||f("pm"),pos:f("pp"),foto:f("pf"),tempat:f("pt"),lahir:f("pb")};
     if(f("ph"))o.tinggi=+f("ph");if(f("pwb"))o.berat=+f("pwb");
     ed!==null?P[ed]=o:P.push(o);ed=null;draw()};
@@ -56,7 +75,7 @@ Jadwal(){
   L=m.lineup||{},mine=L[sd]||{},th=L[od]||{},ids=a=>(a||[]).map(x=>x.pid),
   lines=a=>(a||[]).map(x=>`${x.pos?x.pos+" ":""}${x.no??""} ${x.nama}`.trim()).join("\n"),PL=m.pelatih||{},stx=(m.statistik||[]).map(z=>`${z.n}: ${us?z.h:z.a}-${us?z.a:z.h}`).join("\n");
   T().innerHTML=`<div class="box"><h3>${ed>=0?"Edit":"Tambah"} pertandingan</h3>
-  ${inp("md","Tanggal","date",m.date)}${inp("mt","Jam kick off","time",m.time)}${inp("mv","Venue","text",m.venue)}${inp("ml","Nama lawan","text",m.home?(us?m.away:m.home):"")}
+  ${inp("md","Tanggal","date",m.date)}<label>Penanda laga<select id="rj">${["","Pekan","Hari pertandingan","Babak","Leg"].map(z=>`<option value="${z}" ${(m.ronde||{}).j===z?"selected":""}>${z||"— tidak ada —"}</option>`).join("")}</select></label>${inp("rv","Isi penanda (contoh: 12, atau Perempat final)","text",(m.ronde||{}).v)}${inp("mt","Jam kick off","time",m.time)}${inp("mv","Venue","text",m.venue)}<label>Nama lawan (logo diatur di tab Klub)<input id="ml" list="dl" value="${E(m.home?(us?m.away:m.home):"")}"></label>
   <label>Persatu Tuban main di<select id="mk"><option value="home" ${us?"selected":""}>Kandang</option><option value="away" ${!us?"selected":""}>Tandang</option></select></label>
   ${inp("mh","Skor tim kandang (kosongkan jika belum main)","number",m.hs)}${inp("ma","Skor tim tandang","number",m.as)}${inp("mr","Link match report (opsional)","text",m.report)}${inp("mkp","Nama kompetisi (opsional)","text",m.kompetisi)}${inp("mpl","Pelatih Persatu","text",PL[sd])}${inp("mpo","Pelatih lawan","text",PL[od])}
   <label>Perangkat pertandingan (satu per baris, contoh: Wasit: Nama)<textarea id="mp">${E(Object.entries(m.perangkat||{}).map(([k,v])=>k+": "+v).join("\n"))}</textarea></label></div>
@@ -91,18 +110,22 @@ Jadwal(){
       hs:f("mh")===""?null:+f("mh"),as:f("ma")===""?null:+f("ma"),perangkat:per,
       events:EV.map(e=>({...e,team:e.team==="kita"?s:o2})),
       lineup:{[s]:{start:sel("SK").map(z=>mp(z)),subs:sel("C").map(z=>mp(z,1))},[o2]:{start:ln("ls"),subs:ln("lc")}}};
-    if(f("mr"))o.report=f("mr");if(f("mkp"))o.kompetisi=f("mkp");
+    if(f("mr"))o.report=f("mr");if(f("mkp"))o.kompetisi=f("mkp");if(f("rj")&&f("rv"))o.ronde={j:f("rj"),v:f("rv")};
     const pel={};if(f("mpl"))pel[s]=f("mpl");if(f("mpo"))pel[o2]=f("mpo");if(Object.keys(pel).length)o.pelatih=pel;
     const stt=f("mst").split("\n").map(l=>{const i=l.lastIndexOf(":");if(i<1)return null;const v=l.slice(i+1).split("-").map(parseFloat);if(v.length<2||v.some(isNaN))return null;return{n:l.slice(0,i).trim(),h:kand?v[0]:v[1],a:kand?v[1]:v[0]}}).filter(Boolean);if(stt.length)o.statistik=stt;
     ed>=0?S.matches[ed]=o:S.matches.push(o);ed=null;draw();toast("Diterapkan. Tekan 'Simpan jadwal' agar tampil di situs.")}},
 
-Klasemen(){const K=S.klasemen;
-  T().innerHTML=`<table class="tbl"><tr><th>Tim</th><th>M</th><th>S</th><th>K</th><th>GM</th><th>GK</th><th></th></tr>${K.map((x,i)=>`<tr data-r="${i}"><td><input value="${E(x.tim)}"></td>${["mn","s","k","gm","gk"].map(c=>`<td><input type="number" value="${x[c]}"></td>`).join("")}<td><button class="btn s" data-d="${i}">x</button></td></tr>`).join("")}</table>
-  <p class="note">M = menang, S = seri, K = kalah. Laga dan poin dihitung otomatis.</p><button class="btn s" id="ka">+ Tim</button> <button class="btn" id="sv">Hitung, urutkan &amp; simpan</button>`;
-  const rd=()=>{S.klasemen=[...T().querySelectorAll("tr[data-r]")].map(r=>{const v=[...r.querySelectorAll("input")].map(i=>i.value),[mn,s,k,gm,gk]=v.slice(1).map(Number);return{tim:v[0],m:mn+s+k,mn,s,k,gm,gk,poin:mn*3+s}})};
-  $("#ka").onclick=()=>{rd();S.klasemen.push({tim:"",m:0,mn:0,s:0,k:0,gm:0,gk:0,poin:0});draw()};
-  T().onclick=e=>{if(e.target.dataset.d!=null){rd();S.klasemen.splice(+e.target.dataset.d,1);draw()}};
-  $("#sv").onclick=()=>{rd();S.klasemen.sort((a,b)=>b.poin-a.poin||(b.gm-b.gk)-(a.gm-a.gk)||b.gm-a.gm);draw();sv(sk(),S)}},
+Klasemen(){const KL=PT.kl(S);S.klasemen=KL;
+  T().innerHTML=`${KL.map((t,ti)=>`<div class="box" data-ti="${ti}"><label>Nama klasemen (opsional, contoh: Grup A / Putaran 1)<input data-n value="${E(t.nama)}"></label><div style="overflow-x:auto"><table class="tbl"><tr><th>Klub</th><th>M</th><th>S</th><th>K</th><th>MG</th><th>KG</th><th></th></tr>${t.baris.map((x,i)=>`<tr data-r="${i}"><td><input list="dl" value="${E(x.tim)}"></td>${["mn","s","k","gm","gk"].map(c=>`<td><input type="number" value="${x[c]}"></td>`).join("")}<td><button class="btn s" data-a="dr" data-bt="${ti}" data-i="${i}">x</button></td></tr>`).join("")}</table></div>
+  <button class="btn s" data-a="at" data-bt="${ti}">+ Klub</button> <button class="btn s" data-a="dt" data-bt="${ti}">Hapus klasemen ini</button></div>`).join("")}
+  <button class="btn s" id="kt">+ Tambah klasemen</button><p class="note">M = menang, S = seri, K = kalah, MG = memasukkan gol, KG = kemasukan gol. Main, MG–KG, dan poin dihitung otomatis.</p><button class="btn" id="sv">Hitung, urutkan &amp; simpan</button>`;
+  const rd=()=>{S.klasemen=[...T().querySelectorAll("div.box[data-ti]")].map(b=>({nama:b.querySelector("[data-n]").value,baris:[...b.querySelectorAll("tr[data-r]")].map(r=>{const v=[...r.querySelectorAll("input")].map(i=>i.value),[mn,s,k,gm,gk]=v.slice(1).map(Number);return{tim:v[0],m:mn+s+k,mn,s,k,gm,gk,poin:mn*3+s}})}))};
+  T().onclick=e=>{const d=e.target.dataset;
+    if(d.a==="at"){rd();S.klasemen[+d.bt].baris.push({tim:"",m:0,mn:0,s:0,k:0,gm:0,gk:0,poin:0});draw()}
+    if(d.a==="dr"){rd();S.klasemen[+d.bt].baris.splice(+d.i,1);draw()}
+    if(d.a==="dt"&&confirm("Hapus klasemen ini?")){rd();S.klasemen.splice(+d.bt,1);draw()}
+    if(e.target.id==="kt"){rd();S.klasemen.push({nama:"",baris:[]});draw()}};
+  $("#sv").onclick=()=>{rd();S.klasemen.forEach(t=>t.baris.sort((a,b)=>b.poin-a.poin||(b.gm-b.gk)-(a.gm-a.gk)||b.gm-a.gm));draw();sv(sk(),S)}},
 
 Arsip(){const N={klasemen:"Klasemen",jadwal:"Jadwal & Hasil",pertandingan:"Data pertandingan",pemain:"List pemain",statistik:"List statistik"};
   T().innerHTML=`<p>Centang bagian yang mau dipindahkan ke halaman Arsip musim ${sid}. Hilangkan centang untuk menampilkannya lagi.</p>${Object.keys(N).map(k=>`<label><input type="checkbox" data-k="${k}" ${S.arsip[k]?"checked":""}> ${N[k]}</label>`).join("")}<button class="btn" id="sv">Simpan</button>`;
@@ -121,7 +144,7 @@ Musim(){
 
 const draw=()=>{
   app.innerHTML=`<h1>Admin</h1><p id="msg" class="note"></p><div class="tabs">${Object.keys(V).map(t=>`<button class="${t===tab?"on":""}" data-tab="${t}">${t}</button>`).join("")}</div>
-  ${["Pemain","Jadwal","Klasemen","Arsip"].includes(tab)?`<label>Musim<select id="ss">${meta.musim.map(m=>`<option ${m===sid?"selected":""}>${m}</option>`).join("")}</select></label>`:""}<div id="tb"></div>`;
+  ${["Pemain","Jadwal","Klasemen","Arsip"].includes(tab)?`<label>Musim<select id="ss">${meta.musim.map(m=>`<option ${m===sid?"selected":""}>${m}</option>`).join("")}</select></label>`:""}<datalist id="dl">${Object.keys(K).map(k=>`<option value="${E(k)}">`).join("")}</datalist><div id="tb"></div>`;
   app.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{tab=b.dataset.tab;ed=null;draw()});
   const ss=$("#ss");if(ss)ss.onchange=async()=>{sid=ss.value;S=await PT.season(sid);ed=null;draw()};
   V[tab]()};

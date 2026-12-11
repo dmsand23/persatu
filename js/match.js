@@ -1,4 +1,5 @@
 (async()=>{
+await PT.klub();
 const m0=await PT.meta(),sid=PT.q("s")||m0.aktif,s=await PT.season(sid),m=s.matches.find(x=>String(x.id)===PT.q("id")),a=$("#app");
 if(!m){a.innerHTML="<p>Pertandingan tidak ditemukan.</p>";return}
 const E=t=>String(t??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])),
@@ -6,9 +7,9 @@ played=m.hs!=null,us=PT.side(m),R=Object.fromEntries(s.pemain.map(p=>[p.id,p])),
 ev=(m.events||[]).slice().sort((x,y)=>x.min-y.min),
 POSN={GK:"Penjaga Gawang",DF:"Belakang",MF:"Gelandang",FW:"Penyerang"},nm={home:m.home,away:m.away},
 ini=n=>n.split(/\s+/).map(w=>w[0]).join("").slice(0,3).toUpperCase(),
-lg=n=>n===PT.CLUB?'<img src="/assets/logo.png" alt="" onerror="this.remove()">':`<span>${E(ini(n))}</span>`,
+lg=n=>{const L=(PT.kc[n]||{}).logo;return L?`<img class="lgi" src="${E(L)}" alt="">`:`<div class="lg"><span>${E(ini(n))}</span></div>`},
 ic={gol:"⚽",kuning:'<i class="cd y"></i>',merah:'<i class="cd r"></i>',ganti:"⇄"},
-tm=t=>`<div class="tm"><div class="lg">${lg(nm[t])}</div><b>${E(nm[t])}</b><small>${t==="home"?"KANDANG":"TANDANG"}</small></div>`,
+tm=t=>`<div class="tm">${lg(nm[t])}<b>${E(nm[t])}</b></div>`,
 win=played?(m.hs===m.as?["SERI","d"]:((us==="home"?m.hs>m.as:m.as>m.hs)?["MENANG","w"]:["KALAH","l"])):null,
 gl=t=>ev.filter(e=>e.type==="gol"&&e.team===t).map(e=>`<div><b>${e.min}'</b> ${E(e.nama)}</div>`).join(""),
 cd=(n,t)=>({y:ev.some(e=>e.team===t&&e.type==="kuning"&&e.nama===n),r:ev.some(e=>e.team===t&&e.type==="merah"&&e.nama===n)}),
@@ -19,7 +20,7 @@ lu=(t,rev)=>{const L=(m.lineup||{})[t]||{};if(!(L.start||[]).length&&!(L.subs||[
   if(rest.length)rows.push(["Susunan pemain",rest]);
   const rr=rows.filter(r=>r[1].length);if(rev&&!rest.length)rr.reverse();
   const co=(m.pelatih||{})[t];
-  return `<div class="lu"><div class="lu-h"><b>${E(nm[t])}</b><small>${t==="home"?"KANDANG":"TANDANG"}</small>${co?`<span>${E(co)}</span>`:""}</div>
+  return `<div class="lu"><div class="lu-h"><b>${E(nm[t])}</b>${co?`<span>${E(co)}</span>`:""}</div>
   <div class="pitch">${rr.map(([n,l])=>`<div class="pr"><span class="pn">${n}</span><div class="pp">${l.map(x=>pl(x,t)).join("")}</div></div>`).join("")}</div>
   ${(L.subs||[]).length?`<div class="bench"><h4>Cadangan</h4><div class="bn">${L.subs.map(x=>{const g=ev.find(e=>e.type==="ganti"&&e.team===t&&e.masuk===x.nama);return `<div><s>${x.no??""}</s><span>${E(x.nama)}</span>${g?`<small>▲ ${g.min}'</small>`:""}</div>`}).join("")}</div></div>`:""}</div>`};
 let h=0,w=0;
@@ -32,11 +33,11 @@ hasLU=lu("home")||lu("away"),
 stt=(m.statistik||[]).map(z=>{const tot=(z.h+z.a)||0,p=tot?Math.round(z.h/tot*100):50;return `<div><div class="stl"><b>${z.h}</b><span>${E(z.n)}</span><b>${z.a}</b></div><div class="bar2"><i style="width:${p}%"></i><u></u></div></div>`}).join(""),
 pf=Object.entries(m.perangkat||{});
 a.innerHTML=`<p class="crumb"><a href="/">Beranda</a> / <a href="/jadwal">Jadwal</a> / <b>Detail pertandingan</b></p>
-<section class="mh"><div class="mh-top"><b>${E(m.kompetisi||"Musim "+s.id)}</b><span>${PT.tgl(m.date)} · ${E(m.time)} WIB<br>${E(m.venue)}</span></div>
+<section class="mh"><div class="mh-top"><b>${E(m.kompetisi||"Musim "+s.id)}${PT.ronde(m)?" · "+E(PT.ronde(m)):""}</b><span>${PT.tgl(m.date)} · ${E(m.time)} WIB<br>${E(m.venue)}</span></div>
 <div class="mh-score">${tm("home")}<div class="sc">${played?`<span>${m.hs}</span><i>:</i><span>${m.as}</span>`:'<span class="vs">VS</span>'}${win?`<em class="${win[1]}">${win[0]}</em>`:`<em>${E(m.time)} WIB</em>`}</div>${tm("away")}</div>
 ${m.report?`<div class="mh-foot"><a href="${E(m.report)}" target="_blank" rel="noopener">Lihat match report ↗</a></div>`:""}</section>
 ${played&&ev.some(e=>e.type==="gol")?`<div class="goals"><div>${gl("home")}</div><div class="r">${gl("away")}</div></div>`:""}
 ${hasLU?sec("Lineup","Starting XI")+lu("home")+lu("away",1):""}
-${ev.length?sec("Jalannya laga",ev.length+" kejadian")+`<div class="tl2"><div class="tl2-h"><div><b>${E(m.home)}</b><small>KANDANG</small></div><div></div><div><b>${E(m.away)}</b><small>TANDANG</small></div></div>${tl}</div>`:""}
+${ev.length?sec("Jalannya laga",ev.length+" kejadian")+`<div class="tl2"><div class="tl2-h"><div><b>${E(m.home)}</b></div><div></div><div><b>${E(m.away)}</b></div></div>${tl}</div>`:""}
 ${stt?sec("Statistik","Kiri "+E(m.home))+`<div class="stt">${stt}</div>`:""}
 ${pf.length?sec("Perangkat laga")+`<div class="kv">${pf.map(([k,v])=>`<div><span>${E(k)}</span><b>${E(v)}</b></div>`).join("")}</div>`:""}`})();
