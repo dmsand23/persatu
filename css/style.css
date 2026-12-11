@@ -51,3 +51,52 @@ footer{text-align:center;padding:2rem 1rem;font-size:.85rem;color:#5b6479}
 .wm i{color:var(--emas);font-style:normal}
 .wm small{font:700 .66rem "DM Sans",sans-serif;letter-spacing:.55em;color:var(--emas);margin-top:.3rem}
 .ticker .st{width:.85rem;height:.85rem;fill:currentColor;vertical-align:-.1em}
+
+/* ===== Halaman detail pertandingan ===== */
+.crumb{font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:#5b6479}.crumb a{color:inherit;text-decoration:none}.crumb b{color:var(--biru)}
+.mh{background:#fff;border:1px solid var(--garis);border-radius:8px;overflow:hidden;margin:1rem 0}
+.mh-top{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;padding:.8rem 1rem;border-bottom:1px solid var(--garis);font-size:.82rem;color:#5b6479}
+.mh-top b{color:var(--biru);text-transform:uppercase;letter-spacing:.06em}.mh-top span{text-align:right}
+.mh-score{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:.5rem;padding:1.5rem 1rem}
+.tm{text-align:center}.tm b{display:block;font-size:.95rem;margin-top:.5rem;line-height:1.2}.tm small{color:#5b6479;letter-spacing:.2em;font-size:.62rem}
+.lg{width:72px;height:72px;margin:0 auto;display:grid;place-items:center;background:#eef0f5;border-radius:50%;overflow:hidden;font-weight:800;color:var(--biru)}.lg img{width:100%;height:100%;object-fit:contain}
+.sc{text-align:center}.sc>span{font:800 2.6rem/1 "DM Sans",sans-serif}.sc>i{font:800 2rem/1 sans-serif;margin:0 .3rem;color:#9aa3b5;font-style:normal}.sc .vs{color:#9aa3b5}
+.sc em{display:block;margin:.7rem auto 0;width:max-content;font-style:normal;font-size:.68rem;font-weight:800;letter-spacing:.2em;padding:.2rem .6rem;border:1px solid var(--garis)}
+.sc em.w{color:#0a7a2f;border-color:#0a7a2f}.sc em.l{color:#b00020;border-color:#b00020}.sc em.d{color:#8a6d00;border-color:#8a6d00}
+.mh-foot{padding:.7rem 1rem;border-top:1px solid var(--garis);text-align:right;font-size:.75rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
+.goals{display:grid;grid-template-columns:1fr 1fr;background:#fff;border:1px solid var(--garis);border-radius:8px}
+.goals>div{padding:.8rem 1rem;font-size:.88rem}.goals>div+div{border-left:1px solid var(--garis);text-align:right}.goals b{color:#9a7b00;margin-right:.3rem}
+h2.sec{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid var(--garis);padding-bottom:.4rem;margin:2rem 0 1rem}
+h2.sec small{font:700 .68rem "DM Sans",sans-serif;letter-spacing:.2em;color:#5b6479;text-transform:uppercase}
+.lu{border:1px solid var(--garis);border-radius:8px;overflow:hidden;margin:1rem 0;background:#fff}
+.lu-h{display:flex;align-items:baseline;gap:.6rem;flex-wrap:wrap;padding:.8rem 1rem}.lu-h b{font-size:1rem}.lu-h small{color:#5b6479;letter-spacing:.2em;font-size:.62rem}
+.lu-h span{margin-left:auto;font-size:.75rem;color:#5b6479;text-transform:uppercase;letter-spacing:.08em}
+.pitch{background:repeating-linear-gradient(#0e5a2b 0 44px,#0b4f26 44px 88px);padding:.5rem .4rem 1rem;color:#fff}
+.pr{text-align:center;padding:.6rem 0}.pn{display:block;font-size:.62rem;letter-spacing:.35em;text-transform:uppercase;color:rgba(255,255,255,.6);margin-bottom:.5rem}
+.pp{display:flex;justify-content:center;gap:.4rem;flex-wrap:wrap}
+.pl{position:relative;width:62px;text-align:center}
+.av{position:relative;width:50px;height:50px;margin:0 auto;border-radius:50%;background:#dfe5ee;display:grid;place-items:center;overflow:hidden;color:#5b6479;font-weight:800}
+.av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.pl em{position:absolute;right:2px;top:32px;background:var(--emas);color:var(--biru);font:800 .7rem/1 "DM Sans",sans-serif;font-style:normal;padding:.15rem .3rem}
+.pl b{display:block;font-size:.6rem;margin-top:.3rem;text-transform:uppercase;font-weight:700;line-height:1.15}
+.pl .cap{position:absolute;right:4px;top:-4px;background:#fff;color:var(--ink);font:800 .62rem/1 sans-serif;padding:.15rem .3rem;text-decoration:none}
+.pl>.cd{position:absolute;left:4px;top:-4px}
+.cd{display:inline-block;width:.7rem;height:.9rem;flex:none}.cd.y{background:#f5c400}.cd.r{background:#e53935}
+.bench{padding:1rem}.bench h4{margin:0 0 .6rem;font-size:.68rem;letter-spacing:.3em;text-transform:uppercase;color:#5b6479}
+.bn{display:grid;grid-template-columns:1fr 1fr;gap:.35rem 1rem;font-size:.82rem}.bn>div{display:flex;gap:.5rem;align-items:baseline}
+.bn s{text-decoration:none;color:#9aa3b5;min-width:1.3rem;text-align:right}.bn small{margin-left:auto;color:#c47f00;font-weight:700}
+.tl2{border:1px solid var(--garis);border-radius:8px;background:#fff;overflow:hidden}
+.tl2-h,.tr{display:grid;grid-template-columns:1fr 3.4rem 1fr}
+.tl2-h{padding:.8rem 0;border-bottom:1px solid var(--garis)}.tl2-h>div{padding:0 .8rem}.tl2-h>div:first-child{text-align:right}.tl2-h b{display:block;font-size:.9rem}.tl2-h small{color:#5b6479;letter-spacing:.2em;font-size:.6rem}
+.tr{border-bottom:1px solid #eef0f5;min-height:2.6rem;align-items:center}.tr:last-child{border:0}
+.tr .c{text-align:center;font-size:.72rem;font-weight:700;color:#5b6479;line-height:1.2}
+.tr .c span{display:block;margin-top:.15rem;border:1px solid var(--garis);color:var(--ink);padding:0 .2rem;font-size:.7rem}
+.ev{display:flex;align-items:center;gap:.5rem;padding:.4rem .6rem;font-size:.8rem;font-weight:600;text-transform:uppercase}
+.tr .l .ev{justify-content:flex-end;text-align:right}.ev small{display:block;font-weight:500;color:#5b6479;font-size:.68rem}
+.stt,.kv{border:1px solid var(--garis);border-radius:8px;background:#fff}
+.stt>div{padding:.7rem 1rem;border-bottom:1px solid #eef0f5}.stt>div:last-child{border:0}
+.stl{display:flex;justify-content:space-between;align-items:baseline}.stl b{font:800 1.1rem "DM Sans",sans-serif;color:var(--biru)}
+.stl span{letter-spacing:.12em;text-transform:uppercase;color:#5b6479;font-size:.68rem}
+.bar2{display:flex;gap:3px;height:4px;margin-top:.4rem}.bar2 i{background:var(--biru)}.bar2 u{flex:1;background:#d9dce6}
+.kv>div{display:flex;justify-content:space-between;gap:1rem;padding:.6rem 1rem;border-bottom:1px solid #eef0f5;font-size:.85rem}.kv>div:last-child{border:0}
+.kv span{color:#5b6479;text-transform:uppercase;letter-spacing:.1em;font-size:.68rem;align-self:center}.kv b{text-align:right}
