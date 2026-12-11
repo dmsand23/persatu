@@ -11,4 +11,6 @@
   <nav class="nav">${nav.map(n=>`<a href="${n[0]==="index"?"/":"/"+n[0]}" class="${n[0]===cur?"on":""}">${n[1]}</a>`).join("")}</nav></div>
   <div class="ticker" aria-hidden="true"><div class="trk">${grp}${grp}</div></div></header>`;
   document.body.insertAdjacentHTML("beforeend",'<footer>Situs penggemar tidak resmi · Persatu Tuban</footer>');
+  document.addEventListener("contextmenu",e=>{if(e.target.tagName==="IMG")e.preventDefault()});
+  document.addEventListener("dragstart",e=>{if(e.target.tagName==="IMG")e.preventDefault()});
 })();

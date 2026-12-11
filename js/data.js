@@ -10,6 +10,7 @@ const PT={
   async all(){const m=await this.meta();return Promise.all(m.musim.map(s=>this.season(s)))},
   kc:{"Persatu Tuban":{logo:"/assets/logo.png"}},
   async klub(){if(!this._k){let k={};try{k=await this.get("klub","data/klub.json")}catch(e){}this._k={"Persatu Tuban":{logo:"/assets/logo.png"},...k};this.kc=this._k}return this._k},
+  byNo:(a,b)=>{const x=String(a.no??""),y=String(b.no??""),nx=/^\d+$/.test(x),ny=/^\d+$/.test(y);return nx&&ny?x-y:nx?-1:ny?1:x.localeCompare(y)},
   ronde:m=>m.ronde&&m.ronde.v?m.ronde.j+" "+m.ronde.v:"",
   kl:s=>{const k=s.klasemen||[];return k.length&&k[0].baris?k:(k.length?[{nama:"",baris:k}]:[])},
   q:k=>new URLSearchParams(location.search).get(k),

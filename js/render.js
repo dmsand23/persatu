@@ -20,9 +20,11 @@ PT.matchList=(ms,sid,link)=>ms.length?ms.map(m=>{
   <div class="mc-t"><span class="tn">${lo(m.home)}<span>${m.home}</span></span>${sk}<span class="tn r"><span>${m.away}</span>${lo(m.away)}</span></div>
   <div class="mc-f"><span>${m.venue||""}</span>${link?"<b>Detail →</b>":""}</div>`;
   return link?`<a class="match ${st[1]}" href="match?s=${encodeURIComponent(sid)}&id=${m.id}">${t}</a>`:`<div class="match ${st[1]}">${t}</div>`}).join(""):'<p class="note">Belum ada data.</p>';
+PT.nm=n=>{n=String(n||"");const i=n.indexOf(" ");return i<0?n:n.slice(0,i)+"<br>"+n.slice(i+1)};
+PT.pfoto=p=>p.foto?`<img src="${p.foto}" alt="" draggable="false" onerror="this.onerror=null;this.src='/assets/logo.png';this.className='pfb'">`:`<img class="pfb" src="/assets/logo.png" alt="" draggable="false">`;
 PT.players=(s,sid)=>{const order=["GK","DF","MF","FW"];
-  return order.map(k=>{const l=s.pemain.filter(p=>p.pos===k).sort((a,b)=>a.no-b.no);
-    return l.length?`<h2>${PT.POS[k]}</h2><div class="grid">${l.map(p=>`<a class="card" href="player?id=${p.id}&s=${encodeURIComponent(sid)}"><div class="foto">${p.foto?`<img src="${p.foto}" alt="" onerror="this.remove()">`:""}</div><p><span class="no">${p.no}</span>${p.nama}</p></a>`).join("")}</div>`:""}).join("")};
+  return order.map(k=>{const l=s.pemain.filter(p=>p.pos===k).sort(PT.byNo);
+    return l.length?`<h2 class="ph">${PT.POS[k]}</h2><div class="pgrid">${l.map(p=>`<a class="pcard" href="player?id=${p.id}&s=${encodeURIComponent(sid)}"><span class="pph">${PT.pfoto(p)}</span><span class="pno">${p.no}</span><span class="pnm">${PT.nm(p.nama)}</span></a>`).join("")}</div>`:""}).join("")};
 PT.statsView=(el,s)=>{const st=PT.stats(s),
   T={"Penampilan + gol":[["laga","Laga"],["gol","Gol"]],"Gol":[["gol","Gol"],["laga","Laga"]],"Clean sheet":[["cs","Clean sheet"],["laga","Laga"]],"Kartu":[["kuning","Kuning"],["merah","Merah"]]};
   let tab="Penampilan + gol",key="laga",dir=-1;

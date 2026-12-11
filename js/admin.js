@@ -48,15 +48,15 @@ Klub(){const names=Object.keys(K);
 
 Pemain(){const P=S.pemain,p=ed!==null?P[ed]:{};
   T().innerHTML=`<div class="box"><h3>${ed!==null?"Edit":"Tambah"} pemain</h3>
-  <label>No punggung<select id="pn"><option value="">Pilih</option>${Array.from({length:99},(_,i)=>`<option ${p.no===i+1?"selected":""}>${i+1}</option>`).join("")}</select></label>${inp("pm","Nama panggilan (tampil di daftar)","text",p.nama)}${inp("pl","Nama lengkap","text",p.lengkap)}
+  <label>No punggung (angka, atau inisial jika nomor belum pasti, misal AB)<input id="pn" type="text" maxlength="4" value="${E(p.no)}"></label>${inp("pm","Nama panggilan (tampil di daftar)","text",p.nama)}${inp("pl","Nama lengkap","text",p.lengkap)}
   <label>Posisi<select id="pp">${Object.entries(PT.POS).map(([k,v])=>`<option value="${k}" ${p.pos===k?"selected":""}>${v}</option>`).join("")}</select></label>
   ${fotoF("pf","Foto",p.foto)}${inp("pt","Tempat lahir (opsional)","text",p.tempat)}${inp("pb","Tanggal lahir (opsional)","date",p.lahir)}${inp("ph","Tinggi cm (opsional)","number",p.tinggi)}${inp("pwb","Berat kg (opsional)","number",p.berat)}
   <button class="btn" id="pa">${ed!==null?"Update":"Tambah"}</button>${ed!==null?' <button class="btn s" id="pc">Batal</button>':""}</div>
   ${inp("pr","Data pemain per","date",S.pemainPer)}
-  ${P.map((x,i)=>({x,i})).sort((a,b)=>a.x.no-b.x.no).map(({x,i})=>`<div class="box"><b>${x.no}</b> ${E(x.nama)} <small>${PT.POS[x.pos]}</small> <button class="btn s" data-a="ed" data-i="${i}">Edit</button> <button class="btn s" data-a="del" data-i="${i}">Hapus</button></div>`).join("")}
+  ${P.map((x,i)=>({x,i})).sort((a,b)=>PT.byNo(a.x,b.x)).map(({x,i})=>`<div class="box"><b>${x.no}</b> ${E(x.nama)} <small>${PT.POS[x.pos]}</small> <button class="btn s" data-a="ed" data-i="${i}">Edit</button> <button class="btn s" data-a="del" data-i="${i}">Hapus</button></div>`).join("")}
   <button class="btn" id="sv">Simpan pemain</button>`;
-  $("#pa").onclick=()=>{if(!f("pm")||!f("pn"))return toast("No punggung dan nama wajib diisi",1);
-    const o={id:p.id||"p"+Date.now().toString(36),no:+f("pn"),nama:f("pm"),lengkap:f("pl")||f("pm"),pos:f("pp"),foto:f("pf"),tempat:f("pt"),lahir:f("pb")};
+  $("#pa").onclick=()=>{if(!f("pm")||!f("pn").trim())return toast("No punggung dan nama wajib diisi",1);
+    const o={id:p.id||"p"+Date.now().toString(36),no:/^\d+$/.test(f("pn").trim())?+f("pn"):f("pn").trim().toUpperCase(),nama:f("pm"),lengkap:f("pl")||f("pm"),pos:f("pp"),foto:f("pf"),tempat:f("pt"),lahir:f("pb")};
     if(f("ph"))o.tinggi=+f("ph");if(f("pwb"))o.berat=+f("pwb");
     ed!==null?P[ed]=o:P.push(o);ed=null;draw()};
   T().onclick=e=>{const d=e.target.dataset;if(d.a==="ed"){ed=+d.i;draw()}if(d.a==="del"&&confirm("Hapus pemain ini?")){P.splice(+d.i,1);draw()}if(e.target.id==="pc"){ed=null;draw()}};
@@ -71,7 +71,7 @@ Jadwal(){
       if(d.a==="del"&&confirm("Hapus pertandingan ini?")){S.matches.splice(+d.i,1);draw()}};
     $("#sv").onclick=()=>sv(sk(),S);return}
   const m=ed>=0?S.matches[ed]:{},us=m.home?m.home===PT.CLUB:true,sd=us?"home":"away",od=us?"away":"home",
-  R=S.pemain.slice().sort((a,b)=>a.no-b.no),ro=R.map(p=>`<option value="${p.id}">${p.no} ${E(p.nama)}</option>`).join(""),
+  R=S.pemain.slice().sort(PT.byNo),ro=R.map(p=>`<option value="${p.id}">${p.no} ${E(p.nama)}</option>`).join(""),
   L=m.lineup||{},mine=L[sd]||{},th=L[od]||{},ids=a=>(a||[]).map(x=>x.pid),
   lines=a=>(a||[]).map(x=>`${x.pos?x.pos+" ":""}${x.no??""} ${x.nama}`.trim()).join("\n"),PL=m.pelatih||{},stx=(m.statistik||[]).map(z=>`${z.n}: ${us?z.h:z.a}-${us?z.a:z.h}`).join("\n");
   T().innerHTML=`<div class="box"><h3>${ed>=0?"Edit":"Tambah"} pertandingan</h3>
