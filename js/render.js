@@ -7,14 +7,19 @@ PT.stats=s=>{const o={},g=i=>o[i]||(o[i]={laga:0,gol:0,kuning:0,merah:0,cs:0});
     (L.subs||[]).forEach(p=>{if(p.pid&&p.masuk)g(p.pid).laga++});
     (m.events||[]).forEach(e=>{if(e.team===sd&&e.pid&&["gol","kuning","merah"].includes(e.type))g(e.pid)[e.type]++})});
   return o};
-PT.klasemen=r=>`<table class="tbl kl"><tr><th>#</th><th>Klub</th><th>Mn</th><th>M</th><th>S</th><th>K</th><th>MG</th><th>KG</th><th>MG–KG</th><th>Poin</th></tr>${
-  r.map((x,i)=>{const L=(PT.kc[x.tim]||{}).logo,sg=x.gm-x.gk;return `<tr${x.tim===PT.CLUB?' class="us"':""}><td>${i+1}</td><td class="kn"><div>${L?`<img src="${L}" alt="">`:""}<span>${x.tim}</span></div></td><td>${x.m}</td><td>${x.mn}</td><td>${x.s}</td><td>${x.k}</td><td>${x.gm}</td><td>${x.gk}</td><td>${sg>0?"+"+sg:sg}</td><td><b>${x.poin}</b></td></tr>`}).join("")}</table>`;
+PT.klasemen=r=>`<table class="tbl kl"><tr><th>#</th><th>Klub</th><th>Mn.</th><th>M</th><th>S</th><th>K</th><th>MG</th><th>KG</th><th>MG–KG</th><th>Poin</th></tr>${
+  r.map((x,i)=>{const L=(PT.kc[x.tim]||{}).logo;return `<tr${x.tim===PT.CLUB?' class="us"':""}><td>${i+1}</td><td class="kn"><div>${L?`<img src="${L}" alt="">`:""}<span>${x.tim}</span></div></td><td>${x.m}</td><td>${x.mn}</td><td>${x.s}</td><td>${x.k}</td><td>${x.gm}</td><td>${x.gk}</td><td>${x.gm}–${x.gk}</td><td><b>${x.poin}</b></td></tr>`}).join("")}</table>`;
 PT.klasemenSemua=s=>PT.kl(s).map(t=>`${t.nama?`<h3 class="kt">${t.nama}</h3>`:""}${PT.klasemen(t.baris)}`).join("")||'<p class="note">Belum ada data.</p>';
+PT.tglh=d=>new Date(d+"T00:00").toLocaleDateString("id-ID",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
 PT.matchList=(ms,sid,link)=>ms.length?ms.map(m=>{
   const lo=n=>{const L=(PT.kc[n]||{}).logo;return L?`<img class="ml" src="${L}" alt="">`:""},
-  sk=m.hs==null?m.time:`${m.hs} - ${m.as}`,rd=PT.ronde(m),
-  t=`<span class="tn">${lo(m.home)}${m.home}</span><span class="sk">${sk}</span><span class="tn r">${m.away}${lo(m.away)}</span><small>${rd?rd+" · ":""}${PT.tgl(m.date)} · ${m.venue}</small>`;
-  return link?`<a class="match" href="match?s=${encodeURIComponent(sid)}&id=${m.id}">${t}</a>`:`<div class="match">${t}</div>`}).join(""):'<p class="note">Belum ada data.</p>';
+  main=m.hs!=null,home=PT.side(m)==="home",rd=PT.ronde(m),
+  st=!main?["JADWAL","j"]:m.hs===m.as?["SERI","d"]:((home?m.hs>m.as:m.as>m.hs)?["MENANG","w"]:["KALAH","l"]),
+  sk=main?`<span class="sk"><b>${m.hs}</b><i>:</i><b>${m.as}</b></span>`:`<span class="sk vs"><b>VS</b><small>${m.time||""}</small></span>`,
+  t=`<div class="mc-h"><span>${PT.tglh(m.date)}${rd?" · "+rd:""}</span><em>${st[0]}</em></div>
+  <div class="mc-t"><span class="tn">${lo(m.home)}<span>${m.home}</span></span>${sk}<span class="tn r"><span>${m.away}</span>${lo(m.away)}</span></div>
+  <div class="mc-f"><span>${m.venue||""}</span>${link?"<b>Detail →</b>":""}</div>`;
+  return link?`<a class="match ${st[1]}" href="match?s=${encodeURIComponent(sid)}&id=${m.id}">${t}</a>`:`<div class="match ${st[1]}">${t}</div>`}).join(""):'<p class="note">Belum ada data.</p>';
 PT.players=(s,sid)=>{const order=["GK","DF","MF","FW"];
   return order.map(k=>{const l=s.pemain.filter(p=>p.pos===k).sort((a,b)=>a.no-b.no);
     return l.length?`<h2>${PT.POS[k]}</h2><div class="grid">${l.map(p=>`<a class="card" href="player?id=${p.id}&s=${encodeURIComponent(sid)}"><div class="foto">${p.foto?`<img src="${p.foto}" alt="" onerror="this.remove()">`:""}</div><p><span class="no">${p.no}</span>${p.nama}</p></a>`).join("")}</div>`:""}).join("")};
