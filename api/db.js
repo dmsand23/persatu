@@ -1,6 +1,6 @@
 const U=process.env.KV_REST_API_URL||process.env.UPSTASH_REDIS_REST_URL,
 T=process.env.KV_REST_API_TOKEN||process.env.UPSTASH_REDIS_REST_TOKEN,
-OK=/^(berita|musim|s-\d{4}-\d{4})$/;
+OK=/^(berita|musim|klub|s-\d{4}-\d{4})$/;
 const cmd=async a=>{const r=await fetch(U,{method:"POST",headers:{Authorization:"Bearer "+T},body:JSON.stringify(a)});
   if(!r.ok)throw new Error("Database error "+r.status);return (await r.json()).result};
 module.exports=async(req,res)=>{
