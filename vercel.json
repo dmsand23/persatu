@@ -1,1 +1,4 @@
-{ "cleanUrls": true }
+{
+  "cleanUrls": true,
+  "rewrites": [ { "source": "/img/:f", "destination": "/api/img?f=:f" } ]
+}
