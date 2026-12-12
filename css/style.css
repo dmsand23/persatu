@@ -155,3 +155,6 @@ a.match:hover{border-color:var(--biru)}
 .pinfo{padding:1rem 1rem 1.5rem}
 .pinfo small{display:block;color:var(--biru);font:800 .95rem "DM Sans",sans-serif;text-transform:uppercase}
 .pinfo h1{margin:.2rem 0 0;font-size:2.2rem;line-height:1;text-transform:uppercase}
+
+.news h1{margin:.2rem 0 .3rem;font-size:1.8rem;line-height:1.15;color:var(--biru)}.news small{display:block;margin-bottom:.8rem;color:#5b6479}
+.isi p{margin:0 0 1rem;line-height:1.7}.isi h3{margin:1.4rem 0 .4rem;font-size:1.15rem}.isi ul,.isi ol{margin:0 0 1rem;padding-left:1.4rem;line-height:1.7}.isi li{margin:.2rem 0}
