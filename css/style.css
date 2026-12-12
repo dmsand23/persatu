@@ -69,8 +69,8 @@ h2.sec small{font:700 .68rem "DM Sans",sans-serif;letter-spacing:.2em;color:#5b6
 .lu-h{display:flex;align-items:baseline;gap:.6rem;flex-wrap:wrap;padding:.8rem 1rem}.lu-h b{font-size:1rem}.lu-h small{color:#5b6479;letter-spacing:.2em;font-size:.62rem}
 .lu-h span{margin-left:auto;font-size:.75rem;color:#5b6479;text-transform:uppercase;letter-spacing:.08em}
 .pitch{background:repeating-linear-gradient(#0e5a2b 0 44px,#0b4f26 44px 88px);padding:.5rem .4rem 1rem;color:#fff}
-.pr{text-align:center;padding:.6rem 0}.pn{display:block;font-size:.62rem;letter-spacing:.35em;text-transform:uppercase;color:rgba(255,255,255,.6);margin-bottom:.5rem}
-.pp{display:flex;justify-content:center;gap:.4rem;flex-wrap:wrap}
+.pr{text-align:center;padding:1.05rem 0}.pn{display:block;font-size:.62rem;letter-spacing:.35em;text-transform:uppercase;color:rgba(255,255,255,.6);margin-bottom:.5rem}
+.pp{display:flex;justify-content:space-evenly;gap:.4rem;flex-wrap:wrap;max-width:34rem;margin:0 auto}.pp.pz{display:block;position:relative;height:82px}.pp.pz .pl{position:absolute;top:0}
 .pl{position:relative;width:62px;text-align:center}
 .av{position:relative;width:50px;height:50px;margin:0 auto;border-radius:50%;background:#dfe5ee;display:grid;place-items:center;overflow:hidden;color:#5b6479;font-weight:800}
 .av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
