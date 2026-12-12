@@ -104,7 +104,12 @@ Jadwal(){
   const m=ed>=0?S.matches[ed]:{},us=m.home?m.home===PT.CLUB:true,sd=us?"home":"away",od=us?"away":"home",
   R=S.pemain.slice().sort(PT.byNo),ro=R.map(p=>`<option value="${p.id}">${p.no} ${E(p.nama)}</option>`).join(""),
   L=m.lineup||{},mine=L[sd]||{},th=L[od]||{},ids=a=>(a||[]).map(x=>x.pid),
-  lines=a=>(a||[]).map(x=>`${x.pos?x.pos+" ":""}${x.no??""} ${x.nama}`.trim()).join("\n"),PL=m.pelatih||{},FM=m.formasi||{},FL=["4-4-2","4-3-3","4-2-3-1","4-1-4-1","4-5-1","4-4-1-1","4-3-2-1","3-5-2","3-4-3","3-4-1-2","5-3-2","5-4-1"],fo=v=>`<option value="">— belum dipilih —</option>${(v&&!FL.includes(v)?[v].concat(FL):FL).map(z=>`<option ${z===v?"selected":""}>${z}</option>`).join("")}`,PO=(id,v)=>`<select data-pos="${id}">${Object.keys(PT.POS).map(k=>`<option value="${k}" ${k===v?"selected":""}>${k}</option>`).join("")}</select>`,stx=(m.statistik||[]).map(z=>`${z.n}: ${us?z.h:z.a}-${us?z.a:z.h}`).join("\n");
+  lines=a=>(a||[]).map(x=>`${x.pos?x.pos+" ":""}${x.no??""} ${x.nama}`.trim()).join("\n"),PL=m.pelatih||{},FM=m.formasi||{},FL=["4-4-2","4-3-3","4-2-3-1","4-1-4-1","4-5-1","4-4-1-1","4-3-2-1","3-5-2","3-4-3","3-4-1-2","5-3-2","5-4-1"],fo=v=>`<option value="">— belum dipilih —</option>${(v&&!FL.includes(v)?[v].concat(FL):FL).map(z=>`<option ${z===v?"selected":""}>${z}</option>`).join("")}`,SUBP={GK:[],DF:[["CB","Bek tengah"],["LB","Bek kiri"],["RB","Bek kanan"],["LWB","Wingback kiri"],["RWB","Wingback kanan"]],MF:[["DM","Gelandang bertahan"],["CM","Gelandang tengah"],["AM","Gelandang serang"],["LM","Gelandang kiri"],["RM","Gelandang kanan"]],FW:[["LW","Sayap kiri"],["RW","Sayap kanan"],["SS","Second striker"],["ST","Striker"]]},
+  so=(ps,v)=>(SUBP[ps]||[]).length?`<option value="">— sub posisi —</option>`+SUBP[ps].map(([k,l])=>`<option value="${k}" ${k===v?"selected":""}>${k} · ${l}</option>`).join(""):`<option value="">—</option>`,
+  rp=v=>`<option value="">— pilih pemain —</option>`+R.map(p=>`<option value="${p.id}" ${p.id===v?"selected":""}>${p.no} ${E(p.nama)}</option>`).join(""),
+  sr=(i,x)=>{const pp=R.find(z=>z.id===x.pid)||{},ps=x.pos||pp.pos||"GK";return `<div class="row" data-sr style="flex-wrap:wrap;border-top:1px solid var(--garis);padding-top:.5rem"><b style="width:1.6rem">${i+1}</b><select data-f="p" style="flex:1;min-width:11rem">${rp(x.pid)}</select><select data-f="pos">${Object.keys(PT.POS).map(k=>`<option value="${k}" ${k===ps?"selected":""}>${k}</option>`).join("")}</select><select data-f="sub" style="min-width:9rem">${so(ps,x.sub)}</select><label style="margin:0;white-space:nowrap"><input type="checkbox" data-f="k" style="width:auto;margin:0 .2rem 0 0" ${x.kapten?"checked":""}>Kapten</label></div>`},
+  sb=x=>`<div class="row" data-sb style="margin-bottom:.3rem"><select data-f="p" style="flex:1;width:auto">${rp(x)}</select><button class="btn s" data-x type="button">x</button></div>`,
+  stx=(m.statistik||[]).map(z=>`${z.n}: ${us?z.h:z.a}-${us?z.a:z.h}`).join("\n");
   T().innerHTML=`<div class="box"><h3>${ed>=0?"Edit":"Tambah"} pertandingan</h3>
   ${inp("md","Tanggal","date",m.date)}<label>Penanda laga<select id="rj">${["","Pekan","Hari pertandingan","Babak","Leg"].map(z=>`<option value="${z}" ${(m.ronde||{}).j===z?"selected":""}>${z||"— tidak ada —"}</option>`).join("")}</select></label>${inp("rv","Isi penanda (contoh: 12, atau Perempat final)","text",(m.ronde||{}).v)}${inp("mt","Jam kick off","time",m.time)}${inp("mv","Venue","text",m.venue)}<label>Nama lawan (logo diatur di tab Klub)<input id="ml" list="dl" value="${E(m.home?(us?m.away:m.home):"")}"></label>
   <label>Persatu Tuban main di<select id="mk"><option value="home" ${us?"selected":""}>Kandang</option><option value="away" ${!us?"selected":""}>Tandang</option></select></label>
@@ -117,7 +122,9 @@ Jadwal(){
   ${inp("em","Menit","number")}<label>Pemain Persatu (yang masuk, jika pergantian)<select id="ep"><option value="">-</option>${ro}</select></label>
   ${inp("en","Nama pemain lawan (jika tim lawan)")}${inp("ex","Assist (gol) / pemain keluar (pergantian)")}
   <button class="btn s" id="ea">Tambah kejadian</button><div id="evl"></div></div>
-  <div class="box"><h3>Line-up Persatu</h3><label>Formasi Persatu<select id="fp">${fo(FM[sd])}</select></label><small>Pilih status pemain, lalu posisinya di laga ini (GK/DF/MF/FW). Jumlah posisi harus cocok dengan formasi (contoh 4-3-3: 1 GK, 4 DF, 3 MF, 3 FW).</small>${R.map(p=>`<div class="row"><span>${p.no} ${E(p.nama)}</span>${PO(p.id,((mine.start||[]).find(z=>z.pid===p.id)||{}).pos||p.pos)}<select data-lu="${p.id}"><option value="">-</option><option value="S" ${ids(mine.start).includes(p.id)&&!(mine.start.find(z=>z.pid===p.id)||{}).kapten?"selected":""}>Starter</option><option value="K" ${(mine.start||[]).some(z=>z.pid===p.id&&z.kapten)?"selected":""}>Starter (Kapten)</option><option value="C" ${ids(mine.subs).includes(p.id)?"selected":""}>Cadangan</option></select></div>`).join("")}</div>
+  <div class="box"><h3>Line-up Persatu</h3><label>Formasi Persatu<select id="fp">${fo(FM[sd])}</select></label><small>Pilih 11 starter: pemain, posisi, dan sub posisi (otomatis mengikuti data pemain, bisa diubah untuk laga ini). Jumlah posisi harus cocok dengan formasi (contoh 4-3-3: 1 GK, 4 DF, 3 MF, 3 FW).</small>
+  <div id="lus">${Array.from({length:11},(_,i)=>sr(i,(mine.start||[])[i]||{})).join("")}</div></div>
+  <div class="box"><h3>Cadangan Persatu</h3><div id="subs">${(()=>{const e=(mine.subs||[]).map(x=>x.pid),n=Math.min(12,Math.max(5,e.length));return Array.from({length:n},(_,i)=>sb(e[i])).join("")})()}</div><button class="btn s" id="sba" type="button">+ Tambah cadangan</button> <small id="sbc"></small></div>
   <div class="box"><h3>Line-up lawan</h3><label>Formasi lawan<select id="fl">${fo(FM[od])}</select></label><label>Starter (satu per baris: no nama; boleh diawali posisi GK/DF/MF/FW, contoh: DF 5 Budi)<textarea id="ls">${E(lines(th.start))}</textarea></label><label>Cadangan<textarea id="lc">${E(lines(th.subs))}</textarea></label></div>
   <button class="btn" id="msv">Terapkan pertandingan</button> <button class="btn s" id="mc">Batal</button>`;
   const ic={gol:"⚽",kuning:"🟨",merah:"🟥",ganti:"🔁"},
@@ -130,23 +137,30 @@ Jadwal(){
     const e={min:+f("em"),type:t,team:k};if(k==="kita"&&r)e.pid=r.id;
     if(t==="ganti"){e.masuk=nm;e.keluar=f("ex")}else{e.nama=nm;if(t==="gol"&&f("ex"))e.assist=f("ex")}
     EV.push(e);evl();toast("")};
+  $("#lus").onchange=e=>{const r=e.target.closest("[data-sr]");if(!r)return;const t=e.target.dataset.f,q=k=>r.querySelector(`[data-f=${k}]`);
+    if(t==="p"){const p=R.find(z=>z.id===e.target.value);if(p)q("pos").value=p.pos}
+    if(t==="p"||t==="pos")q("sub").innerHTML=so(q("pos").value,"")};
+  const sbn=()=>{const n=document.querySelectorAll("[data-sb]").length;$("#sba").style.display=n>=12?"none":"";$("#sbc").textContent=n+" / 12"};sbn();
+  $("#sba").onclick=()=>{if(document.querySelectorAll("[data-sb]").length<12)$("#subs").insertAdjacentHTML("beforeend",sb());sbn()};
+  $("#subs").onclick=e=>{if(e.target.dataset.x!=null){e.target.closest("[data-sb]").remove();sbn()}};
   $("#mc").onclick=()=>{ed=null;draw()};
   $("#msv").onclick=()=>{if(!f("md")||!f("ml"))return toast("Tanggal dan lawan wajib diisi",1);
     const kand=f("mk")==="home",s=kand?"home":"away",o2=kand?"away":"home",lw=f("ml"),per={};
     f("mp").split("\n").forEach(l=>{const i=l.indexOf(":");if(i>0)per[l.slice(0,i).trim()]=l.slice(i+1).trim()});
-    const sel=v=>[...document.querySelectorAll("[data-lu]")].filter(x=>x.value&&v.includes(x.value)).map(x=>({p:R.find(p=>p.id===x.dataset.lu),k:x.value==="K"})),
-    mp=(z,sub)=>{const p=z.p,ps=document.querySelector(`[data-pos="${p.id}"]`),o={no:p.no,nama:p.nama,pid:p.id,pos:ps?ps.value:p.pos};if(z.k)o.kapten=true;if(sub)o.masuk=EV.some(e=>e.type==="ganti"&&e.team==="kita"&&e.pid===p.id);return o},
+    const ST=[...document.querySelectorAll("[data-sr]")].map(r=>{const q=k=>r.querySelector(`[data-f=${k}]`),p=R.find(z=>z.id===q("p").value);if(!p)return null;const o={no:p.no,nama:p.nama,pid:p.id,pos:q("pos").value};if(q("sub").value)o.sub=q("sub").value;if(q("k").checked)o.kapten=true;return o}).filter(Boolean),
+    SB=[...document.querySelectorAll("[data-sb] select")].map(z=>R.find(p=>p.id===z.value)).filter(Boolean).map(p=>({no:p.no,nama:p.nama,pid:p.id,pos:p.pos,masuk:EV.some(e=>e.type==="ganti"&&e.team==="kita"&&e.pid===p.id)})),
     ln=t=>f(t).split("\n").map(x=>x.trim()).filter(Boolean).map(x=>{const y=x.match(/^(?:(GK|DF|MF|FW)\s+)?(?:(\d+)\s+)?(.+)$/i),o={nama:y[3]};if(y[2])o.no=+y[2];if(y[1])o.pos=y[1].toUpperCase();return o});
     const fP=f("fp"),fL=f("fl"),
     chk=(a,fm,nmT)=>{if(!fm||!a.length)return"";if(a.length!==11)return nmT+": formasi "+fm+" butuh 11 starter (sekarang "+a.length+")";
       if(a.some(x=>!x.pos))return"";const F=fm.split("-").map(Number),n=k=>a.filter(x=>x.pos===k).length,want={GK:1,DF:F[0],FW:F[F.length-1],MF:F.slice(1,-1).reduce((x,y)=>x+y,0)};
       const bad=Object.keys(want).filter(k=>n(k)!==want[k]);return bad.length?nmT+": formasi "+fm+" butuh "+Object.keys(want).map(k=>want[k]+" "+k).join(", ")+" (sekarang "+Object.keys(want).map(k=>n(k)+" "+k).join(", ")+")":""},
-    er=chk(sel("SK").map(z=>mp(z)),fP,"Persatu")||chk(ln("ls"),fL,"Lawan");
+    ids2=ST.concat(SB).map(x=>x.pid),
+    er=(ST.length&&ST.length!==11?"Starter harus 11 pemain (sekarang "+ST.length+")":"")||(new Set(ids2).size!==ids2.length?"Ada pemain yang dipilih dua kali (starter/cadangan)":"")||(ST.filter(x=>x.kapten).length>1?"Kapten hanya boleh satu":"")||(ST.length&&ST.filter(x=>x.pos==="GK").length!==1?"Starter harus punya tepat 1 GK":"")||chk(ST,fP,"Persatu")||chk(ln("ls"),fL,"Lawan");
     if(er)return toast(er,1);
     const o={id:ed>=0?S.matches[ed].id:Math.max(0,...S.matches.map(x=>x.id))+1,date:f("md"),time:f("mt"),home:kand?PT.CLUB:lw,away:kand?lw:PT.CLUB,venue:f("mv"),
       hs:f("mh")===""?null:+f("mh"),as:f("ma")===""?null:+f("ma"),perangkat:per,
       events:EV.map(e=>({...e,team:e.team==="kita"?s:o2})),
-      lineup:{[s]:{start:sel("SK").map(z=>mp(z)),subs:sel("C").map(z=>mp(z,1))},[o2]:{start:ln("ls"),subs:ln("lc")}}};
+      lineup:{[s]:{start:ST,subs:SB},[o2]:{start:ln("ls"),subs:ln("lc")}}};
     if(f("mr"))o.report=f("mr");if(f("mkp"))o.kompetisi=f("mkp");if(f("rj")&&f("rv"))o.ronde={j:f("rj"),v:f("rv")};
     const pel={};if(f("mpl"))pel[s]=f("mpl");if(f("mpo"))pel[o2]=f("mpo");if(Object.keys(pel).length)o.pelatih=pel;
     const frm={};if(fP)frm[s]=fP;if(fL)frm[o2]=fL;if(Object.keys(frm).length)o.formasi=frm;
