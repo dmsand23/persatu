@@ -1,5 +1,6 @@
 {
-  "cleanUrls": true,
+  "cleanUrls": false,
+  "trailingSlash": false,
   "redirects": [
     { "source": "/jadwal", "destination": "/fixtures", "permanent": false },
     { "source": "/pertandingan", "destination": "/fixtures", "permanent": false },
@@ -17,6 +18,7 @@
   ],
   "rewrites": [
     { "source": "/img/:f", "destination": "/api/img?f=:f" },
+    { "source": "/news", "destination": "/news.html" },
     { "source": "/fixtures", "destination": "/jadwal.html" },
     { "source": "/players", "destination": "/pemain.html" },
     { "source": "/players/:slug", "destination": "/player.html" },
@@ -24,7 +26,10 @@
     { "source": "/stats", "destination": "/statistik.html" },
     { "source": "/archive", "destination": "/arsip.html" },
     { "source": "/history", "destination": "/sejarah.html" },
-    { "source": "/about", "destination": "/tentang.html" }
+    { "source": "/about", "destination": "/tentang.html" },
+    { "source": "/admin", "destination": "/admin.html" },
+    { "source": "/player", "destination": "/player.html" },
+    { "source": "/match", "destination": "/match.html" }
   ],
   "functions": { "api/assets.js": { "includeFiles": "assets/**" } }
 }
