@@ -21,7 +21,32 @@ PT.matchList=(ms,sid,link)=>ms.length?ms.map(m=>{
   <div class="mc-t"><span class="tn">${lo(m.home)}<span>${m.home}</span></span>${sk}<span class="tn r"><span>${m.away}</span>${lo(m.away)}</span></div>
   <div class="mc-f"><span>${m.venue||""}</span>${link?"<b>Detail →</b>":""}</div>`;
   return link?`<a class="match ${st[1]}" href="${PT.murl(m,sid)}">${t}</a>`:`<div class="match ${st[1]}">${t}</div>`}).join(""):'<p class="note">Belum ada data.</p>';
-PT.beritaList=l=>l.map(b=>`<article class="box">${b.gambar?`<img class="bi" src="${b.gambar}" alt="">`:""}<h3>${b.judul}</h3><small>${PT.tgl(b.tanggal)}</small><p>${b.ringkas}</p>${b.link?`<a href="${b.link}" target="_blank" rel="noopener">Baca selengkapnya</a>`:""}</article>`).join("");
+PT.esc=t=>String(t??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+// teks berita: <b>/<i> atau '''tebal''' / ''miring''
+PT.inl=t=>PT.esc(t).replace(/&lt;b&gt;([\s\S]*?)&lt;\/b&gt;/gi,"<strong>$1</strong>").replace(/&lt;i&gt;([\s\S]*?)&lt;\/i&gt;/gi,"<em>$1</em>").replace(/'''([\s\S]*?)'''/g,"<strong>$1</strong>").replace(/''([\s\S]*?)''/g,"<em>$1</em>");
+PT.plain=t=>String(t||"").replace(/<\/?[bi]>/gi,"").replace(/'{2,3}/g,"").replace(/^\s*(#{1,2}|\*)\s*/gm,"");
+// blok: # section, ## nomor, * list titik, baris kosong = paragraf baru
+PT.fmt=t=>{const L=String(t||"").replace(/\r/g,"").split("\n");let o="",p=[],ls=null;
+  const fp=()=>{if(p.length){o+="<p>"+p.map(PT.inl).join("<br>")+"</p>";p=[]}},fl=()=>{if(ls){o+="</"+ls+">";ls=null}},
+  li=(k,x)=>{fp();if(ls&&ls!==k)fl();if(!ls){ls=k;o+="<"+k+">"}o+="<li>"+PT.inl(x)+"</li>"};
+  L.forEach(r=>{const s=r.trim();let m;
+    if(!s){fp();fl()}
+    else if(m=s.match(/^##\s*(.+)$/))li("ol",m[1]);
+    else if(m=s.match(/^#\s*(.+)$/)){fp();fl();o+="<h3>"+PT.inl(m[1])+"</h3>"}
+    else if(m=s.match(/^\*\s*(.+)$/))li("ul",m[1]);
+    else{fl();p.push(s)}});
+  fp();fl();return o};
+PT.ring=b=>{const raw=String(b.ringkas||"").replace(/\s+/g," ").trim();
+  if(raw.length<=220)return PT.inl(raw);
+  return PT.esc(PT.plain(raw).slice(0,220).replace(/\s+\S*$/,""))+"…"};
+PT.bslug=(b,all)=>{const s=PT.slug(b.judul)||"berita";return all.filter(x=>PT.slug(x.judul)===s).length>1?s+"-"+(b.tanggal||""):s};
+PT.burl=(b,all)=>"/news/"+PT.bslug(b,all);
+PT.wkt=b=>(b.tanggal?PT.tgl(b.tanggal):"")+(b.jam?" · "+String(b.jam).replace(":",".")+" WIB":"");
+PT.beritaData=async()=>{const d=await PT.get("berita","data/berita.json");
+  const l=(d.berita||[]).filter(b=>b.tampil!==false).sort((x,y)=>((y.tanggal||"")+(y.jam||"")).localeCompare((x.tanggal||"")+(x.jam||"")));
+  return{on:d.tampil!==false,l}};
+PT.beritaList=(l,all)=>{all=all||l;return l.map(b=>{const u=PT.burl(b,all);
+  return `<article class="box">${b.gambar?`<img class="bi" src="${PT.esc(b.gambar)}" alt="">`:""}<h3><a href="${u}" style="color:inherit;text-decoration:none">${PT.esc(b.judul)}</a></h3><small>${PT.wkt(b)}</small><p>${PT.ring(b)}</p><a href="${u}">Baca selengkapnya →</a></article>`}).join("")};
 PT.nm=n=>{n=String(n||"");const i=n.indexOf(" ");return i<0?n:n.slice(0,i)+"<br>"+n.slice(i+1)};
 PT.pfoto=p=>p.foto?`<img src="${p.foto}" alt="" draggable="false" onerror="this.onerror=null;this.src='/assets/logo.png';this.className='pfb'">`:`<img class="pfb" src="/assets/logo.png" alt="" draggable="false">`;
 PT.players=(s,sid)=>{const order=["GK","DF","MF","FW"];

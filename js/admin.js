@@ -35,20 +35,30 @@ const sk=()=>"s-"+sid.replace("/","-"),sv=async(k,v)=>{try{await post(k,v);toast
 const today=()=>new Date().toISOString().slice(0,10);
 
 const V={
-Berita(){
-  const item=({b,i})=>`<div class="box"><b>${E(b.judul)}</b> <small>${b.tanggal}${b.tampil===false?" · disembunyikan":""}</small><br><button class="btn s" data-a="tog" data-i="${i}">${b.tampil===false?"Tampilkan":"Sembunyikan"}</button> <button class="btn s" data-a="del" data-i="${i}">Hapus</button></div>`,
+Berita(){const b0=ed!==null?B.berita[ed]:{};
+  const item=({b,i})=>`<div class="box"><b>${E(b.judul)}</b> <small>${b.tanggal||""}${b.jam?" "+E(b.jam):""}${b.tampil===false?" · disembunyikan":""}</small><br><button class="btn s" data-a="ed" data-i="${i}">Edit</button> <button class="btn s" data-a="tog" data-i="${i}">${b.tampil===false?"Tampilkan":"Sembunyikan"}</button> <button class="btn s" data-a="del" data-i="${i}">Hapus</button></div>`,
   arsipB=()=>{const g={};B.berita.forEach((b,i)=>{const t=b.tanggal||"",y=t.slice(0,4)||"Tanpa tanggal",m=t.slice(5,7)||"00";((g[y]=g[y]||{})[m]=g[y][m]||[]).push({b,i})});
     return Object.keys(g).sort().reverse().map(y=>{const ms=Object.keys(g[y]).sort().reverse(),n=ms.reduce((t,m)=>t+g[y][m].length,0);
-      return `<details class="ar" data-o="${y}" ${op.has(y)?"open":""}><summary>${E(y)} <small>(${n} berita)</small></summary>${ms.map(m=>`<details class="ar ar2" data-o="${y}-${m}" ${op.has(y+"-"+m)?"open":""}><summary>${BL[+m-1]||"Tanpa bulan"} <small>(${g[y][m].length})</small></summary>${g[y][m].sort((a,c)=>(c.b.tanggal||"").localeCompare(a.b.tanggal||"")).map(item).join("")}</details>`).join("")}</details>`}).join("")||'<p class="note">Belum ada berita.</p>'};
-  T().innerHTML=`<label><input type="checkbox" id="bt" ${B.tampil!==false?"checked":""}> Tampilkan berita di Beranda</label>
-  <div class="box"><h3>Tambah berita</h3>${inp("bj","Judul")}${inp("bd","Tanggal","date",today())}<label>Ringkasan<textarea id="br"></textarea></label>${inp("bl","Link (opsional)")}${fotoF("bg","Gambar (opsional)")}<button class="btn" id="ba">Tambah</button></div>
-  <h3>Arsip berita</h3>${arsipB()}
-  <button class="btn" id="sv">Simpan berita</button>`;
+      return `<details class="ar" data-o="${y}" ${op.has(y)?"open":""}><summary>${E(y)} <small>(${n} berita)</small></summary>${ms.map(m=>`<details class="ar ar2" data-o="${y}-${m}" ${op.has(y+"-"+m)?"open":""}><summary>${BL[+m-1]||"Tanpa bulan"} <small>(${g[y][m].length})</small></summary>${g[y][m].sort((a,c)=>((c.b.tanggal||"")+(c.b.jam||"")).localeCompare((a.b.tanggal||"")+(a.b.jam||""))).map(item).join("")}</details>`).join("")}</details>`}).join("")||'<p class="note">Belum ada berita.</p>'};
+  T().innerHTML=`${ed!==null?"":`<label><input type="checkbox" id="bt" ${B.tampil!==false?"checked":""}> Tampilkan berita di Beranda (5 terbaru otomatis)</label>`}
+  <div class="box"><h3>${ed!==null?"Edit":"Tambah"} berita</h3>${inp("bj","Judul","text",b0.judul||"")}${inp("bd","Tanggal","date",b0.tanggal||today())}${inp("bw","Jam publikasi (opsional, boleh dikosongkan)","time",b0.jam||"")}
+  <label>Ringkasan (singkat, tampil di daftar berita &amp; Beranda)<textarea id="br">${E(b0.ringkas||"")}</textarea></label>
+  <label>Isi berita (tampil saat berita dibuka)<textarea id="bi" style="min-height:16rem">${E(b0.isi||"")}</textarea></label>
+  <p class="note" style="margin-top:0">Penulisan: &lt;b&gt;teks&lt;/b&gt; atau '''teks''' = <b>tebal</b> · &lt;i&gt;teks&lt;/i&gt; atau ''teks'' = <i>miring</i> · awal baris <b>#</b> = judul bagian · <b>##</b> = daftar nomor · <b>*</b> = daftar titik · baris kosong = paragraf baru.</p>
+  ${inp("bl","Link sumber (opsional)","text",b0.link||"")}${fotoF("bg","Gambar (opsional)",b0.gambar||"")}<button class="btn" id="ba">${ed!==null?"Update":"Tambah"}</button>${ed!==null?' <button class="btn s" id="bc">Batal</button>':""}</div>
+  ${ed!==null?"":`<h3>Arsip berita</h3>${arsipB()}<button class="btn" id="sv">Simpan berita</button>`}`;
   bindOp();
-  $("#bt").onchange=e=>B.tampil=e.target.checked;
-  $("#ba").onclick=()=>{if(!f("bj"))return toast("Judul wajib diisi",1);B.berita.unshift({judul:f("bj"),tanggal:f("bd"),ringkas:f("br"),link:f("bl"),gambar:f("bg"),tampil:true});op.add(f("bd").slice(0,4));op.add(f("bd").slice(0,4)+"-"+f("bd").slice(5,7));draw()};
-  T().onclick=e=>{const d=e.target.dataset,i=+d.i;if(d.a==="tog")B.berita[i].tampil=B.berita[i].tampil===false;if(d.a==="del")B.berita.splice(i,1);if(d.a)draw()};
-  $("#sv").onclick=()=>sv("berita",B)},
+  if(ed===null){$("#bt").onchange=e=>B.tampil=e.target.checked;$("#sv").onclick=()=>sv("berita",B)}
+  $("#ba").onclick=()=>{if(!f("bj").trim())return toast("Judul wajib diisi",1);
+    const was=ed!==null,o={...(was?B.berita[ed]:{}),judul:f("bj").trim(),tanggal:f("bd"),jam:f("bw"),ringkas:f("br"),isi:f("bi"),link:f("bl"),gambar:f("bg"),tampil:was?B.berita[ed].tampil!==false:true};
+    was?B.berita[ed]=o:B.berita.unshift(o);
+    op.add(f("bd").slice(0,4));op.add(f("bd").slice(0,4)+"-"+f("bd").slice(5,7));ed=null;draw();
+    toast(was?"Berita diperbarui. Tekan 'Simpan berita' agar tampil di situs.":"Berita ditambahkan. Tekan 'Simpan berita' agar tampil di situs.")};
+  T().onclick=e=>{const d=e.target.dataset,i=+d.i;
+    if(e.target.id==="bc"){ed=null;draw();return}
+    if(d.a==="ed"){ed=i;draw();window.scrollTo(0,0);return}
+    if(d.a==="tog"){B.berita[i].tampil=B.berita[i].tampil===false;draw()}
+    if(d.a==="del"&&confirm("Hapus berita ini?")){B.berita.splice(i,1);draw()}}},
 
 Klub(){const names=Object.keys(K),ND="Belum ada daerah",kd=n=>(K[n].daerah||"").trim(),g={};
   names.forEach(n=>{(g[kd(n)||ND]=g[kd(n)||ND]||[]).push(n)});
