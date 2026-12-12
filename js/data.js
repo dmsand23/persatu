@@ -4,7 +4,10 @@ const PT={
   POS:{GK:"Penjaga Gawang",DF:"Belakang",MF:"Tengah",FW:"Depan"},
   async j(p){const r=await fetch(p[0]==="/"?p:"/"+p);if(!r.ok)throw new Error("Gagal memuat "+p);return r.json()},
   // ambil dari database (api/db.js); kalau belum ada / belum terhubung, pakai file JSON bawaan
-  async get(k,f){try{const r=await fetch("/api/db?k="+k,{cache:"no-store"});if(r.ok){const d=await r.json();if(d)return d}}catch(e){}return this.j(f)},
+  async get(k,f){const ls=window.localStorage;let bust=0;
+    if(!this.nocache){try{bust=+ls.getItem("ptbust")||0;const c=JSON.parse(ls.getItem("ptc:"+k)||"null");if(c&&c.t>bust&&Date.now()-c.t<60000)return c.v}catch(e){}}
+    const q=this._q=this._q||{};
+    return q[k]||(q[k]=(async()=>{try{const r=await fetch("/api/db?k="+k,{cache:"no-store"});if(r.ok){const d=await r.json();if(d){try{ls.setItem("ptc:"+k,JSON.stringify({t:Date.now(),v:d}))}catch(e){}return d}}}catch(e){}return this.j(f)})().finally(()=>{delete q[k]}))},
   meta(){return this._m||(this._m=this.get("musim","data/musim.json").then(m=>{this.aktif=m.aktif;return m}))},
   season(id){const n=id.replace("/","-");this._s=this._s||{};return this._s[id]||(this._s[id]=this.get("s-"+n,"data/musim/"+n+".json"))},
   async all(){const m=await this.meta();return Promise.all(m.musim.map(s=>this.season(s)))},

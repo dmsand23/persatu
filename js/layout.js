@@ -1,4 +1,6 @@
 (()=>{
+  document.documentElement.classList.add("fx");
+  document.addEventListener("load",e=>{if(e.target.tagName==="IMG")e.target.classList.add("ok")},true);
   const ic=document.createElement("link");ic.rel="icon";ic.href="/assets/favicon.png";document.head.appendChild(ic);
   const f=document.createElement("link");f.rel="stylesheet";
   f.href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700;800&display=swap";document.head.appendChild(f);
@@ -13,4 +15,12 @@
   document.body.insertAdjacentHTML("beforeend",'<footer>Situs penggemar tidak resmi · Persatu Tuban</footer>');
   document.addEventListener("contextmenu",e=>{if(e.target.tagName==="IMG")e.preventDefault()});
   document.addEventListener("dragstart",e=>{if(e.target.tagName==="IMG")e.preventDefault()});
+  // placeholder saat memuat (semua halaman publik) + pesan jika gagal
+  const app=document.getElementById("app");
+  if(app&&!app.children.length&&!app.textContent.trim()){
+    app.innerHTML='<div class="ld" role="status" aria-label="Memuat"><i></i><i></i><i></i><i></i><p>Memuat…</p></div>';
+    const gagal=()=>{if(app.querySelector(".ld"))app.innerHTML='<div class="ld"><p>Gagal memuat data. Periksa koneksi, lalu coba lagi.</p><p><button onclick="location.reload()">Muat ulang</button></p></div>'};
+    const mo=new MutationObserver(()=>{if(!app.querySelector(".ld")){mo.disconnect();app.classList.add("fadein");setTimeout(()=>app.classList.remove("fadein"),500)}});mo.observe(app,{childList:true});
+    addEventListener("unhandledrejection",gagal);addEventListener("error",gagal);setTimeout(gagal,20000);
+  }
 })();

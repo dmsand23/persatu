@@ -2,11 +2,13 @@
 const app=$("#app"),E=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])),
 f=i=>$("#"+i).value,T=()=>$("#tb"),
 inp=(i,l,t="text",v="")=>`<label>${l}<input id="${i}" type="${t}" value="${E(v)}"></label>`;
+PT.nocache=true;
 let pw=sessionStorage.getItem("pw")||"";
 const fotoF=(i,l,v="")=>`<label>${l}<input id="${i}" type="text" value="${E(v)}" placeholder="Tempel link gambar, atau pilih dari folder assets di bawah"></label><div class="ap" data-for="${i}" style="border:2px dashed #b9c1d0;padding:.8rem;margin:.3rem 0 .6rem;text-align:center;color:#5b6479;font-size:.85rem">Seret file dari folder <b>assets</b> ke sini<br><button type="button" class="btn s" data-pick="1" style="margin-top:.5rem">Pilih dari daftar assets</button></div>${v?`<img class="pv" src="${E(v)}" alt="">`:""}`;
 const post=async(k,v)=>{const r=await fetch("/api/db",{method:"POST",headers:{"content-type":"application/json","x-admin":pw},body:JSON.stringify({k,v})});
   if(r.status===401)throw new Error("Password salah");
-  if(!r.ok)throw new Error("Gagal ("+r.status+"). Cek koneksi database di Vercel.")};
+  if(!r.ok)throw new Error("Gagal ("+r.status+"). Cek koneksi database di Vercel.");
+  if(k!=="ping")try{localStorage.setItem("ptbust",Date.now())}catch(e){}};
 const toast=(t,bad)=>{const m=$("#msg");if(m){m.textContent=t;m.style.color=bad?"#b00020":"#0a7a2f";m.style.fontWeight=700}};
 const login=()=>{app.innerHTML='<h1>Admin</h1><div class="box"><input id="pw" type="password" placeholder="Password admin"><button class="btn" id="go">Masuk</button><p id="err" class="note"></p></div>';
   $("#go").onclick=async()=>{pw=f("pw");try{await post("ping",1);sessionStorage.setItem("pw",pw);start()}catch(e){$("#err").textContent=e.message}}};
@@ -50,7 +52,7 @@ Berita(){const b0=ed!==null?B.berita[ed]:{};
   bindOp();
   if(ed===null){$("#bt").onchange=e=>B.tampil=e.target.checked;$("#sv").onclick=()=>sv("berita",B)}
   $("#ba").onclick=()=>{if(!f("bj").trim())return toast("Judul wajib diisi",1);
-    const was=ed!==null,o={...(was?B.berita[ed]:{}),judul:f("bj").trim(),tanggal:f("bd"),jam:f("bw"),ringkas:f("br"),isi:f("bi"),link:f("bl"),gambar:f("bg"),tampil:was?B.berita[ed].tampil!==false:true};
+    const was=ed!==null,o={...(was?B.berita[ed]:{}),judul:f("bj").trim(),tanggal:f("bd"),jam:f("bw"),ringkas:PT.zw(f("br")),isi:PT.zw(f("bi")),link:f("bl"),gambar:f("bg"),tampil:was?B.berita[ed].tampil!==false:true};
     was?B.berita[ed]=o:B.berita.unshift(o);
     op.add(f("bd").slice(0,4));op.add(f("bd").slice(0,4)+"-"+f("bd").slice(5,7));ed=null;draw();
     toast(was?"Berita diperbarui. Tekan 'Simpan berita' agar tampil di situs.":"Berita ditambahkan. Tekan 'Simpan berita' agar tampil di situs.")};
