@@ -20,11 +20,11 @@ cd=(n,t)=>({y:ev.some(e=>e.team===t&&e.type==="kuning"&&e.nama===n),r:ev.some(e=
 pl=(x,t)=>{const c=cd(x.nama,t);return `<div class="pl"><div class="av">${x.foto?`<img src="${E(x.foto)}" alt="" onerror="this.remove()">`:""}<span>${x.no??""}</span></div>${c.y?'<i class="cd y"></i>':""}${c.r?'<i class="cd r"></i>':""}${x.kapten?'<u class="cap">C</u>':""}${x.no!=null?`<em>${x.no}</em>`:""}<b>${E(x.nama)}</b></div>`},
 lu=(t,rev)=>{const L=(m.lineup||{})[t]||{};if(!(L.start||[]).length&&!(L.subs||[]).length)return"";
   const S=(L.start||[]).map(x=>{const r=x.pid&&R[x.pid];return{...x,pos:x.pos||(r?r.pos:""),foto:r?r.foto:""}}),G=["GK","DF","MF","FW"],
-  fm=(m.formasi||{})[t],F=fm?fm.split("-").map(Number):null,out=S.filter(x=>x.pos!=="GK"),rest=S.filter(x=>!G.includes(x.pos));let rows;const LRO=["LWB","LB","LM","LW","CB","DM","CM","AM","SS","ST","RB","RM","RW","RWB"],lr=x=>{const i=LRO.indexOf(x.sub);return i<0?6.5:i},dpt=x=>({DM:0,CM:1,LM:2,RM:2,AM:3})[x.sub]??1.5,srt=l=>l.slice().sort((a,b)=>lr(a)-lr(b));
-  if(F&&!rest.length&&F.reduce((a,b)=>a+b,0)===out.length){const o=G.slice(1).flatMap(g=>out.filter(x=>x.pos===g).sort((a,b)=>g==="MF"?dpt(a)-dpt(b):0));let i=0;const mid=F.length-2;
-    rows=[[POSN.GK,S.filter(x=>x.pos==="GK")]].concat(F.map((n,k)=>{const l=o.slice(i,i+=n);return[k===0?"Belakang":k===F.length-1?"Penyerang":mid>1?(k===1?"Gelandang Bertahan":"Gelandang Serang"):"Gelandang",srt(l)]}))}
+  fm=(m.formasi||{})[t],F=fm?fm.split("-").map(Number):null,out=S.filter(x=>x.pos!=="GK"),rest=S.filter(x=>!G.includes(x.pos));let rows;const lat=x=>{const c=x.sub||"";return /^(RWB|RB|RM|RW)$/.test(c)?0:/^R/.test(c)?1:/^(LWB|LB|LM|LW)$/.test(c)?4:/^L/.test(c)?3:2},lr=x=>-lat(x),dpt=x=>{const c=x.sub||"";return x.pos==="FW"?(c==="SS"?0:/CF/.test(c)?1:2):/DM/.test(c)?0:/CM/.test(c)?1:/AM/.test(c)?3:/^[RL]M$/.test(c)?2:1.5},srt=l=>l.slice().sort((a,b)=>lr(a)-lr(b));
+  if(F&&!rest.length&&F.reduce((a,b)=>a+b,0)===out.length){const o=G.slice(1).flatMap(g=>out.filter(x=>x.pos===g).sort((a,b)=>g==="DF"?0:dpt(a)-dpt(b)));let i=0;const mid=F.length-2;
+    rows=[[POSN.GK,S.filter(x=>x.pos==="GK")]].concat(F.map(n=>{const l=o.slice(i,i+=n),c=k=>l.filter(x=>x.pos===k).length,ps=["DF","MF","FW"].sort((a,b)=>c(b)-c(a))[0],all=v=>l.length&&l.every(x=>(x.sub||"").includes(v));return[ps==="DF"?"Belakang":ps==="FW"?"Penyerang":all("DM")?"Gelandang Bertahan":all("AM")?"Gelandang Serang":"Gelandang",srt(l)]}))}
   else{rows=G.map(g=>[POSN[g],srt(S.filter(x=>x.pos===g))]);if(rest.length)rows.push(["Susunan pemain",rest])}
-  const rr=rows.filter(r=>r[1].length);if(rev&&!rest.length)rr.reverse();
+  const rr=rows.filter(r=>r[1].length);if(rev&&!rest.length)rr.reverse();if(!rev&&!rest.length)rr.forEach(r=>r[1]=r[1].slice().reverse());
   const co=(m.pelatih||{})[t];
   return `<div class="lu"><div class="lu-h"><b>${E(nm[t])}</b>${fm?`<small>${E(fm)}</small>`:""}${co?`<span>Pelatih : ${E(co)}</span>`:""}</div>
   <div class="pitch">${rr.map(([n,l])=>`<div class="pr"><span class="pn">${n}</span><div class="pp">${l.map(x=>pl(x,t)).join("")}</div></div>`).join("")}</div>
