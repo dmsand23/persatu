@@ -12,6 +12,7 @@
     { "source": "/sejarah", "destination": "/history", "permanent": false },
     { "source": "/tentang", "destination": "/about", "permanent": false },
     { "source": "/berita", "destination": "/news", "permanent": false },
+    { "source": "/berita/:slug", "destination": "/news/:slug", "permanent": false },
     { "source": "/pemain/:slug", "destination": "/players/:slug", "permanent": false },
     { "source": "/pertandingan/:slug", "destination": "/matches/:slug", "permanent": false },
     { "source": "/matchs/:slug", "destination": "/matches/:slug", "permanent": false }
@@ -19,6 +20,7 @@
   "rewrites": [
     { "source": "/img/:f", "destination": "/api/img?f=:f" },
     { "source": "/news", "destination": "/news.html" },
+    { "source": "/news/:slug", "destination": "/news.html" },
     { "source": "/fixtures", "destination": "/jadwal.html" },
     { "source": "/players", "destination": "/pemain.html" },
     { "source": "/players/:slug", "destination": "/player.html" },
