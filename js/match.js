@@ -30,7 +30,12 @@ lu=(t,rev)=>{const L=(m.lineup||{})[t]||{};if(!(L.start||[]).length&&!(L.subs||[
   const rr=rows.filter(r=>r[1].length);if(rev&&!rest.length)rr.reverse();if(!rev&&!rest.length)rr.forEach(r=>r[1]=r[1].slice().reverse());
   const CO={GK:[50,91],SW:[50,82],CB:[50,76],RCB:[67,76],LCB:[33,76],RB:[88,74],LB:[12,74],RWB:[88,62],LWB:[12,62],DM:[50,60],RDM:[67,60],LDM:[33,60],CM:[50,46],RCM:[67,46],LCM:[33,46],RM:[88,44],LM:[12,44],AM:[50,31],RAM:[67,31],LAM:[33,31],SS:[50,24],RW:[88,22],LW:[12,22],CF:[50,11],RCF:[67,11],LCF:[33,11],ST:[50,11],RST:[67,11],LST:[33,11]},
   cm=!rest.length&&S.length>1&&S.every(x=>x.pos==="GK"||CO[x.sub]),cc=x=>x.pos==="GK"?"GK":x.sub,
-  pf=()=>{const gr={};S.forEach(x=>(gr[cc(x)]=gr[cc(x)]||[]).push(x));return `<div class="pfi">${S.map(x=>{const g=gr[cc(x)],k=g.length,i=g.indexOf(x),b=CO[cc(x)]||CO.CM;let X=b[0]+(k>1?(i-(k-1)/2)*24:0),Y=b[1];if(!rev){X=100-X;Y=100-Y}return pl(x,t,`left:${X}%;top:${Y}%`)}).join("")}</div>`};
+  LV={GK:0,SW:1,CB:2,RCB:2,LCB:2,RB:2,LB:2,RWB:3,LWB:3,RDM:3,DM:3,LDM:3,RCM:4,CM:4,LCM:4,RM:4,LM:4,RAM:5,AM:5,LAM:5,SS:6,RW:6,LW:6,CF:7,RCF:7,LCF:7,ST:7,RST:7,LST:7},
+  pf=()=>{const lvl=x=>LV[cc(x)],ls=[...new Set(S.map(lvl))].sort((a,b)=>a-b),K=ls.length,bw=p=>S.some(x=>x.pos===p&&(lat(x)===0||lat(x)===4)),
+    SP={DF:{2:44,3:28,4:22},MF:{2:36,3:28,4:22},FW:{2:26,3:24,4:20}},pt=new Map();
+    ls.forEach((l,li)=>{const g=S.filter(x=>lvl(x)===l).sort((a,b)=>lat(a)-lat(b)),n=g.length,y=K<2?91:91-li*79/(K-1),wR=g.some(x=>lat(x)===0),wL=g.some(x=>lat(x)===4);
+      g.forEach((x,i)=>{let X;if(n===1)X=[88,67,50,33,12][lat(x)];else if(wR||wL){const hi=wR?88:78,lo=wL?12:22;X=hi-i*(hi-lo)/(n-1)}else{const p=g[0].pos,st=bw(p)?19:((SP[p]||{})[n]||20);X=50+((n-1)/2-i)*st}pt.set(x,[X,y])})});
+    return `<div class="pfi">${S.map(x=>{let[X,Y]=pt.get(x);if(!rev){X=100-X;Y=100-Y}return pl(x,t,`left:${X.toFixed(1)}%;top:${Y.toFixed(1)}%`)}).join("")}</div>`};
   const co=(m.pelatih||{})[t];
   return `<div class="lu"><div class="lu-h"><b>${E(nm[t])}</b>${fm?`<small>${E(fm)}</small>`:""}${co?`<span>Pelatih : ${E(co)}</span>`:""}</div>
   <div class="pitch">${cm?pf():rr.map(([n,l])=>`<div class="pr">${row(l,rev,t)}</div>`).join("")}</div>
