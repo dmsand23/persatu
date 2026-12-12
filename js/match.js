@@ -20,11 +20,13 @@ cd=(n,t)=>({y:ev.some(e=>e.team===t&&e.type==="kuning"&&e.nama===n),r:ev.some(e=
 pl=(x,t)=>{const c=cd(x.nama,t);return `<div class="pl"><div class="av">${x.foto?`<img src="${E(x.foto)}" alt="" onerror="this.remove()">`:""}<span>${x.no??""}</span></div>${c.y?'<i class="cd y"></i>':""}${c.r?'<i class="cd r"></i>':""}${x.kapten?'<u class="cap">C</u>':""}${x.no!=null?`<em>${x.no}</em>`:""}<b>${E(x.nama)}</b></div>`},
 lu=(t,rev)=>{const L=(m.lineup||{})[t]||{};if(!(L.start||[]).length&&!(L.subs||[]).length)return"";
   const S=(L.start||[]).map(x=>{const r=x.pid&&R[x.pid];return{...x,pos:x.pos||(r?r.pos:""),foto:r?r.foto:""}}),G=["GK","DF","MF","FW"],
-  rows=G.map(g=>[POSN[g],S.filter(x=>x.pos===g)]),rest=S.filter(x=>!G.includes(x.pos));
-  if(rest.length)rows.push(["Susunan pemain",rest]);
+  fm=(m.formasi||{})[t],F=fm?fm.split("-").map(Number):null,out=S.filter(x=>x.pos!=="GK"),rest=S.filter(x=>!G.includes(x.pos));let rows;
+  if(F&&!rest.length&&F.reduce((a,b)=>a+b,0)===out.length){const o=G.slice(1).flatMap(g=>out.filter(x=>x.pos===g));let i=0;const mid=F.length-2;
+    rows=[[POSN.GK,S.filter(x=>x.pos==="GK")]].concat(F.map((n,k)=>{const l=o.slice(i,i+=n);return[k===0?"Belakang":k===F.length-1?"Penyerang":mid>1?(k===1?"Gelandang Bertahan":"Gelandang Serang"):"Gelandang",l]}))}
+  else{rows=G.map(g=>[POSN[g],S.filter(x=>x.pos===g)]);if(rest.length)rows.push(["Susunan pemain",rest])}
   const rr=rows.filter(r=>r[1].length);if(rev&&!rest.length)rr.reverse();
   const co=(m.pelatih||{})[t];
-  return `<div class="lu"><div class="lu-h"><b>${E(nm[t])}</b>${co?`<span>${E(co)}</span>`:""}</div>
+  return `<div class="lu"><div class="lu-h"><b>${E(nm[t])}</b>${fm?`<small>${E(fm)}</small>`:""}${co?`<span>Pelatih : ${E(co)}</span>`:""}</div>
   <div class="pitch">${rr.map(([n,l])=>`<div class="pr"><span class="pn">${n}</span><div class="pp">${l.map(x=>pl(x,t)).join("")}</div></div>`).join("")}</div>
   ${(L.subs||[]).length?`<div class="bench"><h4>Cadangan</h4><div class="bn">${L.subs.map(x=>{const g=ev.find(e=>e.type==="ganti"&&e.team===t&&e.masuk===x.nama);return `<div><s>${x.no??""}</s><span>${E(x.nama)}</span>${g?`<small>▲ ${g.min}'</small>`:""}</div>`}).join("")}</div></div>`:""}</div>`};
 let h=0,w=0;
@@ -42,6 +44,6 @@ a.innerHTML=`<p class="crumb"><a href="/">Beranda</a> / <a href="/fixtures">Jadw
 ${m.report?`<div class="mh-foot"><a href="${E(m.report)}" target="_blank" rel="noopener">Lihat match report ↗</a></div>`:""}</section>
 ${played&&ev.some(e=>e.type==="gol")?`<div class="goals"><div>${gl("home")}</div><div class="r">${gl("away")}</div></div>`:""}
 ${hasLU?sec("Lineup","Starting XI")+lu("home")+lu("away",1):""}
-${ev.length?sec("Jalannya laga",ev.length+" kejadian")+`<div class="tl2"><div class="tl2-h"><div><b>${E(m.home)}</b></div><div></div><div><b>${E(m.away)}</b></div></div>${tl}</div>`:""}
+${ev.length?sec("Linimasa pertandingan")+`<div class="tl2"><div class="tl2-h"><div><b>${E(m.home)}</b></div><div></div><div><b>${E(m.away)}</b></div></div>${tl}</div>`:""}
 ${stt?sec("Statistik","Kiri "+E(m.home))+`<div class="stt">${stt}</div>`:""}
-${pf.length?sec("Perangkat laga")+`<div class="kv">${pf.map(([k,v])=>`<div><span>${E(k)}</span><b>${E(v)}</b></div>`).join("")}</div>`:""}`})();
+${pf.length?sec("Perangkat pertandingan")+`<div class="kv">${pf.map(([k,v])=>`<div><span>${E(k)}</span><b>${E(v)}</b></div>`).join("")}</div>`:""}`})();
