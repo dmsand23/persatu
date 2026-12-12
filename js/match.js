@@ -28,9 +28,12 @@ lu=(t,rev)=>{const L=(m.lineup||{})[t]||{};if(!(L.start||[]).length&&!(L.subs||[
   row=(l,rv,t)=>{const ab=l.length>1&&l.every(x=>x.sub)&&new Set(l.map(lat)).size===l.length;
     return ab?`<div class="pp pz">${l.map(x=>pl(x,t,`left:${XM[rv?4-lat(x):lat(x)]}%;transform:translate(-50%,${dy(x)}px)`)).join("")}</div>`:`<div class="pp">${l.map(x=>pl(x,t,dy(x)?`transform:translateY(${dy(x)}px)`:"")).join("")}</div>`};
   const rr=rows.filter(r=>r[1].length);if(rev&&!rest.length)rr.reverse();if(!rev&&!rest.length)rr.forEach(r=>r[1]=r[1].slice().reverse());
+  const CO={GK:[50,91],SW:[50,82],CB:[50,76],RCB:[67,76],LCB:[33,76],RB:[88,74],LB:[12,74],RWB:[88,62],LWB:[12,62],DM:[50,60],RDM:[67,60],LDM:[33,60],CM:[50,46],RCM:[67,46],LCM:[33,46],RM:[88,44],LM:[12,44],AM:[50,31],RAM:[67,31],LAM:[33,31],SS:[50,24],RW:[88,22],LW:[12,22],CF:[50,11],RCF:[67,11],LCF:[33,11],ST:[50,11],RST:[67,11],LST:[33,11]},
+  cm=!rest.length&&S.length>1&&S.every(x=>x.pos==="GK"||CO[x.sub]),cc=x=>x.pos==="GK"?"GK":x.sub,
+  pf=()=>{const gr={};S.forEach(x=>(gr[cc(x)]=gr[cc(x)]||[]).push(x));return `<div class="pfi">${S.map(x=>{const g=gr[cc(x)],k=g.length,i=g.indexOf(x),b=CO[cc(x)]||CO.CM;let X=b[0]+(k>1?(i-(k-1)/2)*24:0),Y=b[1];if(!rev){X=100-X;Y=100-Y}return pl(x,t,`left:${X}%;top:${Y}%`)}).join("")}</div>`};
   const co=(m.pelatih||{})[t];
   return `<div class="lu"><div class="lu-h"><b>${E(nm[t])}</b>${fm?`<small>${E(fm)}</small>`:""}${co?`<span>Pelatih : ${E(co)}</span>`:""}</div>
-  <div class="pitch">${rr.map(([n,l])=>`<div class="pr">${row(l,rev,t)}</div>`).join("")}</div>
+  <div class="pitch">${cm?pf():rr.map(([n,l])=>`<div class="pr">${row(l,rev,t)}</div>`).join("")}</div>
   ${(L.subs||[]).length?`<div class="bench"><h4>Cadangan</h4><div class="bn">${L.subs.map(x=>{const g=ev.find(e=>e.type==="ganti"&&e.team===t&&e.masuk===x.nama);return `<div><s>${x.no??""}</s><span>${E(x.nama)}</span>${g?`<small>▲ ${g.min}'</small>`:""}</div>`}).join("")}</div></div>`:""}</div>`};
 let h=0,w=0;
 const tl=ev.map(e=>{let sc="";if(e.type==="gol"){e.team==="home"?h++:w++;sc=`<span>${h}:${w}</span>`}
