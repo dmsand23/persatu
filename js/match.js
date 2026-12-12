@@ -1,7 +1,11 @@
 (async()=>{
 await PT.klub();
-const m0=await PT.meta(),sid=PT.q("s")||m0.aktif,s=await PT.season(sid),m=s.matches.find(x=>String(x.id)===PT.q("id")),a=$("#app");
+const a=$("#app");let s,m;
+if(PT.q("id")){const m0=await PT.meta();s=await PT.season(PT.q("s")||m0.aktif);m=s.matches.find(x=>String(x.id)===PT.q("id"));if(m)history.replaceState(null,"",PT.murl(m,s.id))}
+else{const sl=PT.slugUrl(),h=await PT.cari(z=>z.matches.find(x=>PT.mslug(x)===sl||PT.mslug0(x)===sl));if(h){s=h.s;m=h.r}}
 if(!m){a.innerHTML="<p>Pertandingan tidak ditemukan.</p>";return}
+const cu=PT.murl(m,s.id);if(location.pathname!==cu.split("?")[0])history.replaceState(null,"",cu);
+document.title=m.home+" vs "+m.away+" · Persatu Tuban";
 const E=t=>String(t??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])),
 played=m.hs!=null,us=PT.side(m),R=Object.fromEntries(s.pemain.map(p=>[p.id,p])),
 ev=(m.events||[]).slice().sort((x,y)=>x.min-y.min),
@@ -32,7 +36,7 @@ sec=(t,s2)=>`<h2 class="sec">${t}<small>${s2||""}</small></h2>`,
 hasLU=lu("home")||lu("away"),
 stt=(m.statistik||[]).map(z=>{const tot=(z.h+z.a)||0,p=tot?Math.round(z.h/tot*100):50;return `<div><div class="stl"><b>${z.h}</b><span>${E(z.n)}</span><b>${z.a}</b></div><div class="bar2"><i style="width:${p}%"></i><u></u></div></div>`}).join(""),
 pf=Object.entries(m.perangkat||{});
-a.innerHTML=`<p class="crumb"><a href="/">Beranda</a> / <a href="/jadwal">Jadwal</a> / <b>Detail pertandingan</b></p>
+a.innerHTML=`<p class="crumb"><a href="/">Beranda</a> / <a href="/fixtures">Jadwal</a> / <b>Detail pertandingan</b></p>
 <section class="mh"><div class="mh-top"><b>${E(m.kompetisi||"Musim "+s.id)}${PT.ronde(m)?" · "+E(PT.ronde(m)):""}</b><span>${PT.tgl(m.date)} · ${E(m.time)} WIB<br>${E(m.venue)}</span></div>
 <div class="mh-score">${tm("home")}<div class="sc">${played?`<span>${m.hs}</span><i>:</i><span>${m.as}</span>`:'<span class="vs">VS</span>'}${win?`<em class="${win[1]}">${win[0]}</em>`:`<em>${E(m.time)} WIB</em>`}</div>${tm("away")}</div>
 ${m.report?`<div class="mh-foot"><a href="${E(m.report)}" target="_blank" rel="noopener">Lihat match report ↗</a></div>`:""}</section>

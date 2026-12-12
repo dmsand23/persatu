@@ -2,9 +2,9 @@
   const ic=document.createElement("link");ic.rel="icon";ic.href="/assets/favicon.png";document.head.appendChild(ic);
   const f=document.createElement("link");f.rel="stylesheet";
   f.href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700;800&display=swap";document.head.appendChild(f);
-  const nav=[["index","Beranda"],["jadwal","Jadwal"],["pemain","Pemain"],["statistik","Statistik"],["sejarah","Sejarah"],["arsip","Arsip"],["tentang","Tentang"]];
-  const alias={match:"jadwal",player:"pemain"};
-  let cur=(location.pathname.split("/").pop()||"index").replace(".html","")||"index";cur=alias[cur]||cur;
+  const nav=[["index","Beranda"],["news","Berita"],["fixtures","Jadwal"],["players","Pemain"],["stats","Statistik"],["history","Sejarah"],["archive","Arsip"],["about","Tentang"]];
+  const alias={match:"fixtures",matches:"fixtures",player:"players",pertandingan:"fixtures",jadwal:"fixtures",pemain:"players",statistik:"stats",sejarah:"history",arsip:"archive",tentang:"about",berita:"news"};
+  let cur=(location.pathname.split("/")[1]||"index").replace(".html","")||"index";cur=alias[cur]||cur;
   const star='<svg class="st" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0c.8 6.4 5.6 11.2 12 12-6.4.8-11.2 5.6-12 12-.8-6.4-5.6-11.2-12-12C6.4 11.2 11.2 6.4 12 0z"/></svg>';
   const grp=["PERSATU TUBAN","LASKAR RONGGOLAWE","17 OKTOBER 1975"].map(t=>`<span>${t}</span>${star}`).join("").repeat(4);
   $("#shell").innerHTML=`<header><div class="bar"><a class="brand" href="/"><img src="/assets/logo.png" alt="Logo Persatu Tuban" onerror="this.remove()"><span class="wm"><b>PERSATU<i>.</i></b><small>TUBAN</small></span></a>
