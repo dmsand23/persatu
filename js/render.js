@@ -7,8 +7,9 @@ PT.stats=s=>{const o={},g=i=>o[i]||(o[i]={laga:0,gol:0,kuning:0,merah:0,cs:0});
     (L.subs||[]).forEach(p=>{if(p.pid&&p.masuk)g(p.pid).laga++});
     (m.events||[]).forEach(e=>{if(e.team===sd&&e.pid&&["gol","kuning","merah"].includes(e.type))g(e.pid)[e.type]++})});
   return o};
+PT.web=u=>{u=String(u||"").trim();return u?(/^https?:\/\//i.test(u)?u:"https://"+u):""};
 PT.klasemen=r=>`<table class="tbl kl"><tr><th>#</th><th>Klub</th><th>Mn.</th><th>M</th><th>S</th><th>K</th><th>MG</th><th>KG</th><th>MG–KG</th><th>Poin</th></tr>${
-  r.map((x,i)=>{const L=(PT.kc[x.tim]||{}).logo;return `<tr${x.tim===PT.CLUB?' class="us"':""}><td>${i+1}</td><td class="kn"><div>${L?`<img src="${L}" alt="">`:""}<span>${x.tim}</span></div></td><td>${x.m}</td><td>${x.mn}</td><td>${x.s}</td><td>${x.k}</td><td>${x.gm}</td><td>${x.gk}</td><td>${x.gm}–${x.gk}</td><td><b>${x.poin}</b></td></tr>`}).join("")}</table>`;
+  r.map((x,i)=>{const c=PT.kc[x.tim]||{},L=c.logo,w=x.tim===PT.CLUB?"":PT.web(c.website);return `<tr${x.tim===PT.CLUB?' class="us"':""}><td>${i+1}</td><td class="kn"><div>${L?`<img src="${L}" alt="">`:""}<span>${w?`<a href="${w}" target="_blank" rel="noopener" style="color:inherit">${x.tim}</a>`:x.tim}</span></div></td><td>${x.m}</td><td>${x.mn}</td><td>${x.s}</td><td>${x.k}</td><td>${x.gm}</td><td>${x.gk}</td><td>${x.gm}–${x.gk}</td><td><b>${x.poin}</b></td></tr>`}).join("")}</table>`;
 PT.klasemenSemua=s=>PT.kl(s).map(t=>`${t.nama?`<h3 class="kt">${t.nama}</h3>`:""}${PT.klasemen(t.baris)}`).join("")||'<p class="note">Belum ada data.</p>';
 PT.tglh=d=>new Date(d+"T00:00").toLocaleDateString("id-ID",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
 PT.matchList=(ms,sid,link)=>ms.length?ms.map(m=>{

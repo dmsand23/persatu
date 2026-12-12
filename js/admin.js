@@ -28,27 +28,41 @@ app.addEventListener("drop",async e=>{e.preventDefault();const z=zone(e);if(!z)r
   setF(z.dataset.for,fl.name);
   try{const r=await fetch("/assets/"+encodeURIComponent(fl.name),{method:"HEAD",cache:"no-store"});if(!r.ok)toast("File "+fl.name+" belum ada di folder assets situs. Upload dulu ke GitHub, tunggu deploy selesai.",1)}catch(x){}});
 let sid=meta.aktif,S=await PT.season(sid),tab="Berita",ed=null,EV=[];
+const BL=["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"],op=new Set(),
+bindOp=()=>T().querySelectorAll("details[data-o]").forEach(d=>d.ontoggle=()=>{d.open?op.add(d.dataset.o):op.delete(d.dataset.o)});
+document.head.insertAdjacentHTML("beforeend","<style>details.ar{border:1px solid var(--garis);background:#fff;margin:.4rem 0}details.ar>summary{cursor:pointer;padding:.6rem .8rem;font-weight:700;list-style:none}details.ar>summary::-webkit-details-marker{display:none}details.ar>summary::before{content:'▸ ';display:inline-block;width:1.1em}details.ar[open]>summary::before{content:'▾ '}details.ar>summary small{font-weight:400;color:#5b6479}details.ar2{margin:.3rem .6rem .6rem;background:#f7f8fb}details.ar .box{margin:.4rem .6rem}</style>");
 const sk=()=>"s-"+sid.replace("/","-"),sv=async(k,v)=>{try{await post(k,v);toast("Tersimpan ✓")}catch(e){toast(e.message,1)}};
 const today=()=>new Date().toISOString().slice(0,10);
 
 const V={
 Berita(){
+  const item=({b,i})=>`<div class="box"><b>${E(b.judul)}</b> <small>${b.tanggal}${b.tampil===false?" · disembunyikan":""}</small><br><button class="btn s" data-a="tog" data-i="${i}">${b.tampil===false?"Tampilkan":"Sembunyikan"}</button> <button class="btn s" data-a="del" data-i="${i}">Hapus</button></div>`,
+  arsipB=()=>{const g={};B.berita.forEach((b,i)=>{const t=b.tanggal||"",y=t.slice(0,4)||"Tanpa tanggal",m=t.slice(5,7)||"00";((g[y]=g[y]||{})[m]=g[y][m]||[]).push({b,i})});
+    return Object.keys(g).sort().reverse().map(y=>{const ms=Object.keys(g[y]).sort().reverse(),n=ms.reduce((t,m)=>t+g[y][m].length,0);
+      return `<details class="ar" data-o="${y}" ${op.has(y)?"open":""}><summary>${E(y)} <small>(${n} berita)</small></summary>${ms.map(m=>`<details class="ar ar2" data-o="${y}-${m}" ${op.has(y+"-"+m)?"open":""}><summary>${BL[+m-1]||"Tanpa bulan"} <small>(${g[y][m].length})</small></summary>${g[y][m].sort((a,c)=>(c.b.tanggal||"").localeCompare(a.b.tanggal||"")).map(item).join("")}</details>`).join("")}</details>`}).join("")||'<p class="note">Belum ada berita.</p>'};
   T().innerHTML=`<label><input type="checkbox" id="bt" ${B.tampil!==false?"checked":""}> Tampilkan berita di Beranda</label>
   <div class="box"><h3>Tambah berita</h3>${inp("bj","Judul")}${inp("bd","Tanggal","date",today())}<label>Ringkasan<textarea id="br"></textarea></label>${inp("bl","Link (opsional)")}${fotoF("bg","Gambar (opsional)")}<button class="btn" id="ba">Tambah</button></div>
-  ${B.berita.map((b,i)=>`<div class="box"><b>${E(b.judul)}</b> <small>${b.tanggal}${b.tampil===false?" · disembunyikan":""}</small><br><button class="btn s" data-a="tog" data-i="${i}">${b.tampil===false?"Tampilkan":"Sembunyikan"}</button> <button class="btn s" data-a="del" data-i="${i}">Hapus</button></div>`).join("")}
+  <h3>Arsip berita</h3>${arsipB()}
   <button class="btn" id="sv">Simpan berita</button>`;
+  bindOp();
   $("#bt").onchange=e=>B.tampil=e.target.checked;
-  $("#ba").onclick=()=>{if(!f("bj"))return toast("Judul wajib diisi",1);B.berita.unshift({judul:f("bj"),tanggal:f("bd"),ringkas:f("br"),link:f("bl"),gambar:f("bg"),tampil:true});draw()};
+  $("#ba").onclick=()=>{if(!f("bj"))return toast("Judul wajib diisi",1);B.berita.unshift({judul:f("bj"),tanggal:f("bd"),ringkas:f("br"),link:f("bl"),gambar:f("bg"),tampil:true});op.add(f("bd").slice(0,4));op.add(f("bd").slice(0,4)+"-"+f("bd").slice(5,7));draw()};
   T().onclick=e=>{const d=e.target.dataset,i=+d.i;if(d.a==="tog")B.berita[i].tampil=B.berita[i].tampil===false;if(d.a==="del")B.berita.splice(i,1);if(d.a)draw()};
   $("#sv").onclick=()=>sv("berita",B)},
 
-Klub(){const names=Object.keys(K);
-  T().innerHTML=`<div class="box"><h3>${ed?"Edit":"Tambah"} klub</h3>${inp("kn","Nama klub","text",ed||"")}${fotoF("kl","Logo",ed?(K[ed]||{}).logo:"")}<button class="btn" id="ka">${ed?"Update":"Tambah"}</button>${ed?' <button class="btn s" id="kc">Batal</button>':""}</div>
-  <p class="note">Logo dipakai di klasemen, jadwal, dan halaman pertandingan. Logo Persatu Tuban otomatis memakai assets/logo.png.</p>
-  ${names.map(n=>`<div class="box row"><span>${K[n].logo?`<img class="pv" style="display:inline;vertical-align:middle;margin:0 .5rem 0 0" src="${E(K[n].logo)}" alt="">`:""}${E(n)}</span><span><button class="btn s" data-a="ed" data-n="${E(n)}">Edit</button> <button class="btn s" data-a="del" data-n="${E(n)}">Hapus</button></span></div>`).join("")}
+Klub(){const names=Object.keys(K),ND="Belum ada daerah",kd=n=>(K[n].daerah||"").trim(),g={};
+  names.forEach(n=>{(g[kd(n)||ND]=g[kd(n)||ND]||[]).push(n)});
+  const ds=Object.keys(g).sort((a,b)=>a===ND?1:b===ND?-1:a.localeCompare(b,"id")),
+  item=n=>`<div class="box row"><span>${K[n].logo?`<img class="pv" style="display:inline;vertical-align:middle;margin:0 .5rem 0 0" src="${E(K[n].logo)}" alt="">`:""}${E(n)}${K[n].website?` <small>· ${E(K[n].website)}</small>`:""}</span><span><button class="btn s" data-a="ed" data-n="${E(n)}">Edit</button> <button class="btn s" data-a="del" data-n="${E(n)}">Hapus</button></span></div>`,
+  arsipK=ds.map(d=>`<details class="ar" data-o="k:${E(d)}" ${op.has("k:"+d)?"open":""}><summary>${E(d)} <small>(${g[d].length} klub)</small></summary>${g[d].sort((a,b)=>a.localeCompare(b,"id")).map(item).join("")}</details>`).join("")||'<p class="note">Belum ada klub.</p>',
+  E0=ed?K[ed]||{}:{};
+  T().innerHTML=`<div class="box"><h3>${ed?"Edit":"Tambah"} klub</h3>${inp("kn","Nama klub","text",ed||"")}${inp("kd","Daerah (untuk pengelompokan, contoh: Tuban)","text",E0.daerah||"")}${inp("kw","Website klub (opsional, contoh: https://namaklub.com)","text",E0.website||"")}${fotoF("kl","Logo",E0.logo)}<button class="btn" id="ka">${ed?"Update":"Tambah"}</button>${ed?' <button class="btn s" id="kc">Batal</button>':""}</div>
+  <p class="note">Logo dipakai di klasemen, jadwal, dan halaman pertandingan. Logo Persatu Tuban otomatis memakai assets/logo.png. Di klasemen, klik nama klub akan membuka website klub (jika diisi).</p>
+  ${arsipK}
   <button class="btn" id="sv">Simpan klub</button>`;
-  $("#ka").onclick=()=>{const n=f("kn").trim();if(!n)return toast("Nama klub wajib diisi",1);if(ed&&ed!==n)delete K[ed];K[n]={logo:f("kl")};ed=null;draw()};
-  T().onclick=e=>{const d=e.target.dataset;if(d.a==="ed"){ed=d.n;draw()}if(d.a==="del"&&confirm("Hapus klub ini?")){delete K[d.n];draw()}if(e.target.id==="kc"){ed=null;draw()}};
+  bindOp();
+  $("#ka").onclick=()=>{const n=f("kn").trim();if(!n)return toast("Nama klub wajib diisi",1);if(ed&&ed!==n)delete K[ed];K[n]={logo:f("kl"),daerah:f("kd").trim(),website:f("kw").trim()};op.add("k:"+(f("kd").trim()||ND));ed=null;draw()};
+  T().onclick=e=>{const d=e.target.dataset;if(d.a==="ed"){ed=d.n;op.add("k:"+(kd(ed)||ND));draw();window.scrollTo(0,0)}if(d.a==="del"&&confirm("Hapus klub ini?")){delete K[d.n];draw()}if(e.target.id==="kc"){ed=null;draw()}};
   $("#sv").onclick=()=>sv("klub",K)},
 
 Pemain(){const P=S.pemain,p=ed!==null?P[ed]:{};
@@ -57,15 +71,15 @@ Pemain(){const P=S.pemain,p=ed!==null?P[ed]:{};
   <label>Posisi<select id="pp">${Object.entries(PT.POS).map(([k,v])=>`<option value="${k}" ${p.pos===k?"selected":""}>${v}</option>`).join("")}</select></label>
   ${fotoF("pf","Foto",p.foto)}${inp("pt","Tempat lahir (opsional)","text",p.tempat)}${inp("pb","Tanggal lahir (opsional)","date",p.lahir)}${inp("ph","Tinggi cm (opsional)","number",p.tinggi)}${inp("pwb","Berat kg (opsional)","number",p.berat)}
   <button class="btn" id="pa">${ed!==null?"Update":"Tambah"}</button>${ed!==null?' <button class="btn s" id="pc">Batal</button>':""}</div>
-  ${inp("pr","Data pemain per","date",S.pemainPer)}
+  ${ed!==null?"":`${inp("pr","Data pemain per","date",S.pemainPer)}
   ${P.map((x,i)=>({x,i})).sort((a,b)=>PT.byNo(a.x,b.x)).map(({x,i})=>`<div class="box"><b>${x.no}</b> ${E(x.nama)} <small>${PT.POS[x.pos]}</small> <button class="btn s" data-a="ed" data-i="${i}">Edit</button> <button class="btn s" data-a="del" data-i="${i}">Hapus</button></div>`).join("")}
-  <button class="btn" id="sv">Simpan pemain</button>`;
+  <button class="btn" id="sv">Simpan pemain</button>`}`;
   $("#pa").onclick=()=>{if(!f("pm")||!f("pn").trim())return toast("No punggung dan nama wajib diisi",1);
     const o={id:p.id||"p"+Date.now().toString(36),no:/^\d+$/.test(f("pn").trim())?+f("pn"):f("pn").trim().toUpperCase(),nama:f("pm"),lengkap:f("pl")||f("pm"),pos:f("pp"),foto:f("pf"),tempat:f("pt"),lahir:f("pb")};
     if(f("ph"))o.tinggi=+f("ph");if(f("pwb"))o.berat=+f("pwb");
-    ed!==null?P[ed]=o:P.push(o);ed=null;draw()};
-  T().onclick=e=>{const d=e.target.dataset;if(d.a==="ed"){ed=+d.i;draw()}if(d.a==="del"&&confirm("Hapus pemain ini?")){P.splice(+d.i,1);draw()}if(e.target.id==="pc"){ed=null;draw()}};
-  $("#sv").onclick=()=>{S.pemainPer=f("pr");sv(sk(),S)}},
+    const was=ed!==null;ed!==null?P[ed]=o:P.push(o);ed=null;draw();toast(was?"Pemain diperbarui. Tekan 'Simpan pemain' agar tampil di situs.":"Pemain ditambahkan. Tekan 'Simpan pemain' agar tampil di situs.")};
+  T().onclick=e=>{const d=e.target.dataset;if(d.a==="ed"){ed=+d.i;draw();window.scrollTo(0,0)}if(d.a==="del"&&confirm("Hapus pemain ini?")){P.splice(+d.i,1);draw()}if(e.target.id==="pc"){ed=null;draw()}};
+  if(ed===null)$("#sv").onclick=()=>{S.pemainPer=f("pr");sv(sk(),S)}},
 
 Jadwal(){
   if(ed===null){

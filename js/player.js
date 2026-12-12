@@ -1,10 +1,12 @@
-(async()=>{const m=await PT.meta(),sid=PT.q("s")||m.aktif,s=await PT.season(sid),p=s.pemain.find(x=>x.id===PT.q("id")),a=$("#app");
+(async()=>{await PT.klub();const m=await PT.meta(),a=$("#app");let s,p;
+  if(PT.q("id")){s=await PT.season(PT.q("s")||m.aktif);p=s.pemain.find(x=>x.id===PT.q("id"));if(p)history.replaceState(null,"",PT.purl(p,s.id,s.pemain))}
+  else{const sl=PT.slugUrl(),h=await PT.cari(z=>z.pemain.find(x=>PT.pslug(x,z.pemain)===sl));if(h){s=h.s;p=h.r}}
   if(!p){a.innerHTML="<p>Pemain tidak ditemukan.</p>";return}
   const sum=l=>l.reduce((t,x)=>({laga:t.laga+x.laga,gol:t.gol+x.gol,kuning:t.kuning+x.kuning,merah:t.merah+x.merah}),{laga:0,gol:0,kuning:0,merah:0});
   const one=x=>({laga:0,gol:0,kuning:0,merah:0,...(x||{})});
   const now=one(PT.stats(s)[p.id]),all=sum((await PT.all()).map(z=>one(PT.stats(z)[p.id])));
   const row=(t,x)=>`<tr><td>${t}</td><td>${x.laga}</td><td>${x.gol}</td><td>${x.kuning}</td><td>${x.merah}</td></tr>`;
-  const dd=s.pemain.slice().sort(PT.byNo).map(x=>`<a href="player?id=${x.id}&s=${encodeURIComponent(s.id)}" class="${x.id===p.id?"on":""}"><b>${x.no}</b><span>${x.nama}</span></a>`).join("");
+  const dd=s.pemain.slice().sort(PT.byNo).map(x=>`<a href="${PT.purl(x,s.id,s.pemain)}" class="${x.id===p.id?"on":""}"><b>${x.no}</b><span>${x.nama}</span></a>`).join("");
   a.innerHTML=`<div class="pdet"><div class="ptop"><div class="phero">${PT.pfoto(p)}</div>
   <button class="pnb" id="pnb" type="button" aria-label="Pilih pemain"><span>${p.no}</span><svg viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></svg></button><div class="pdd" id="pdd" hidden>${dd}</div>
   <div class="pinfo"><small>${PT.POS[p.pos]||""}</small><h1>${PT.nm(p.nama)}</h1></div></div>
