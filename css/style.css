@@ -158,3 +158,17 @@ a.match:hover{border-color:var(--biru)}
 
 .news h1{margin:.2rem 0 .3rem;font-size:1.8rem;line-height:1.15;color:var(--biru)}.news small{display:block;margin-bottom:.8rem;color:#5b6479}
 .isi p{margin:0 0 1rem;line-height:1.7}.isi h3{margin:1.4rem 0 .4rem;font-size:1.15rem}.isi ul,.isi ol{margin:0 0 1rem;padding-left:1.4rem;line-height:1.7}.isi li{margin:.2rem 0}
+
+.ld{padding:1rem 0}.ld i{display:block;height:5.5rem;margin:0 0 .8rem;border:1px solid var(--garis);background:linear-gradient(90deg,#eceef4 25%,#f8f9fc 50%,#eceef4 75%);background-size:200% 100%;animation:ldsh 1.2s linear infinite}
+.ld i:first-child{height:2.2rem;width:45%}.ld p{color:#5b6479;font-size:.9rem;text-align:center;margin:1rem 0}
+.ld button{background:var(--biru);color:#fff;border:0;padding:.6rem 1.1rem;font:inherit;font-weight:700;cursor:pointer}
+@keyframes ldsh{to{background-position:-200% 0}}
+
+/* transisi halus */
+@view-transition{navigation:auto}
+header{view-transition-name:hdr}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.22s}
+.fx img{transition:opacity .4s ease}.fx img:not(.ok){opacity:0}
+@keyframes fin{from{opacity:0}}
+#app.fadein>*{animation:fin .3s ease both}
+.pswap .pinfo,.pswap>.box{animation:fin .3s ease both}
