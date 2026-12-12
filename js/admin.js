@@ -3,15 +3,7 @@ const app=$("#app"),E=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&
 f=i=>$("#"+i).value,T=()=>$("#tb"),
 inp=(i,l,t="text",v="")=>`<label>${l}<input id="${i}" type="${t}" value="${E(v)}"></label>`;
 let pw=sessionStorage.getItem("pw")||"";
-const fotoF=(i,l,v="")=>`<label>${l}<input id="${i}" type="text" value="${E(v)}" placeholder="Tempel link gambar, atau unggah file di bawah"></label><input type="file" accept="image/png,image/jpeg,image/webp,image/gif" data-for="${i}">${v?`<img class="pv" src="${E(v)}" alt="">`:""}`,
-b64=b=>new Promise(r=>{const x=new FileReader();x.onload=()=>r(x.result.split(",")[1]);x.readAsDataURL(b)}),
-shrink=async f=>{if(f.type==="image/gif")return b64(f);const bm=await createImageBitmap(f),k=Math.min(1,900/Math.max(bm.width,bm.height)),c=document.createElement("canvas");c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);c.getContext("2d").drawImage(bm,0,0,c.width,c.height);const b=await new Promise(r=>c.toBlob(r,f.type,.88));return b64(b&&b.size<f.size?b:f)},
-upImg=async inp=>{const f0=inp.files[0];if(!f0)return;
-  if(!/^image\/(png|jpeg|webp|gif)$/.test(f0.type))return toast("Format harus PNG, JPG, WEBP, atau GIF",1);
-  try{toast("Mengunggah...");const d=await shrink(f0);
-    const r=await fetch("/api/img",{method:"POST",headers:{"content-type":"application/json","x-admin":pw},body:JSON.stringify({f:f0.name,t:f0.type,d})});
-    if(!r.ok){const j=await r.json().catch(()=>({}));throw new Error(j.error||"Gagal mengunggah ("+r.status+")")}
-    $("#"+inp.dataset.for).value="/img/"+encodeURIComponent(f0.name);toast("Terunggah ✓ "+f0.name)}catch(e){toast(e.message,1)}};
+const fotoF=(i,l,v="")=>`<label>${l}<input id="${i}" type="text" value="${E(v)}" placeholder="Tempel link gambar, atau pilih dari folder assets di bawah"></label><div class="ap" data-for="${i}" style="border:2px dashed #b9c1d0;padding:.8rem;margin:.3rem 0 .6rem;text-align:center;color:#5b6479;font-size:.85rem">Seret file dari folder <b>assets</b> ke sini<br><button type="button" class="btn s" data-pick="1" style="margin-top:.5rem">Pilih dari daftar assets</button></div>${v?`<img class="pv" src="${E(v)}" alt="">`:""}`;
 const post=async(k,v)=>{const r=await fetch("/api/db",{method:"POST",headers:{"content-type":"application/json","x-admin":pw},body:JSON.stringify({k,v})});
   if(r.status===401)throw new Error("Password salah");
   if(!r.ok)throw new Error("Gagal ("+r.status+"). Cek koneksi database di Vercel.")};
@@ -21,7 +13,20 @@ const login=()=>{app.innerHTML='<h1>Admin</h1><div class="box"><input id="pw" ty
 
 async function start(){
 const meta=await PT.meta(),B=await PT.get("berita","data/berita.json");B.berita=B.berita||[];let K={};try{K=await PT.get("klub","data/klub.json")}catch(e){}
-app.onchange=e=>{if(e.target.dataset&&e.target.dataset.for)upImg(e.target)};
+const setF=(id,n)=>{$("#"+id).value="/assets/"+encodeURIComponent(n);toast("Dipilih: /assets/"+n+" (klik tombol simpan/tambah untuk menerapkan)")},
+zone=e=>e.target.closest?e.target.closest(".ap"):null,
+pick=async b=>{const box=b.closest(".ap");let l=box.querySelector(".al");if(l){l.remove();return}
+  l=document.createElement("div");l.className="al";l.style.cssText="display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:.5rem;margin-top:.6rem;max-height:260px;overflow:auto";l.textContent="Memuat...";box.appendChild(l);
+  try{const r=await fetch("/api/assets",{cache:"no-store"});if(!r.ok)throw 0;const j=await r.json();
+    l.innerHTML=j.files.length?j.files.map(n=>`<button type="button" data-set="${E(n)}" data-for="${box.dataset.for}" style="background:#fff;border:1px solid #d5dae5;padding:.3rem;cursor:pointer;font-size:.7rem;color:#5b6479;overflow:hidden"><img src="/assets/${encodeURIComponent(n)}" alt="" style="width:100%;height:70px;object-fit:contain;display:block;background:#eee">${E(n)}</button>`).join(""):"Folder assets masih kosong"}
+  catch(x){l.textContent="Daftar tidak bisa dimuat. Seret file ke kotak di atas saja."}};
+app.addEventListener("click",e=>{const b=e.target.closest("[data-pick],[data-set]");if(!b)return;if(b.dataset.pick!==undefined)pick(b);else setF(b.dataset.for,b.dataset.set)});
+app.addEventListener("dragover",e=>{e.preventDefault();const z=zone(e);if(z)z.style.background="#eef5ee"});
+app.addEventListener("dragleave",e=>{const z=zone(e);if(z)z.style.background=""});
+app.addEventListener("drop",async e=>{e.preventDefault();const z=zone(e);if(!z)return;z.style.background="";const fl=e.dataTransfer.files[0];if(!fl)return;
+  if(!/\.(png|jpe?g|webp|gif|svg)$/i.test(fl.name))return toast("Format harus PNG, JPG, WEBP, GIF, atau SVG",1);
+  setF(z.dataset.for,fl.name);
+  try{const r=await fetch("/assets/"+encodeURIComponent(fl.name),{method:"HEAD",cache:"no-store"});if(!r.ok)toast("File "+fl.name+" belum ada di folder assets situs. Upload dulu ke GitHub, tunggu deploy selesai.",1)}catch(x){}});
 let sid=meta.aktif,S=await PT.season(sid),tab="Berita",ed=null,EV=[];
 const sk=()=>"s-"+sid.replace("/","-"),sv=async(k,v)=>{try{await post(k,v);toast("Tersimpan ✓")}catch(e){toast(e.message,1)}};
 const today=()=>new Date().toISOString().slice(0,10);
