@@ -98,13 +98,13 @@ Jadwal(){
     T().innerHTML=`<button class="btn" data-a="new">+ Tambah pertandingan</button>${S.matches.map((m,i)=>({m,i})).sort((a,b)=>b.m.date.localeCompare(a.m.date)).map(({m,i})=>`<div class="box">${m.date} · ${E(m.home)} ${m.hs==null?"vs":m.hs+" - "+m.as} ${E(m.away)}<br><button class="btn s" data-a="ed" data-i="${i}">Edit / isi hasil</button> <button class="btn s" data-a="del" data-i="${i}">Hapus</button></div>`).join("")}<br><button class="btn" id="sv">Simpan jadwal</button>`;
     T().onclick=e=>{const d=e.target.dataset;
       if(d.a==="new"){ed=-1;EV=[];draw()}
-      if(d.a==="ed"){ed=+d.i;const m=S.matches[ed];EV=(m.events||[]).map(x=>({...x,team:x.team===PT.side(m)?"kita":"lawan"}));draw()}
+      if(d.a==="ed"){ed=+d.i;const m=S.matches[ed];EV=(m.events||[]).map(x=>({...x,team:x.team===(m.home===PT.CLUB?"home":"away")?"kita":"lawan"}));draw()}
       if(d.a==="del"&&confirm("Hapus pertandingan ini?")){S.matches.splice(+d.i,1);draw()}};
     $("#sv").onclick=()=>sv(sk(),S);return}
   const m=ed>=0?S.matches[ed]:{},us=m.home?m.home===PT.CLUB:true,sd=us?"home":"away",od=us?"away":"home",
   R=S.pemain.slice().sort(PT.byNo),ro=R.map(p=>`<option value="${p.id}">${p.no} ${E(p.nama)}</option>`).join(""),
   L=m.lineup||{},mine=L[sd]||{},th=L[od]||{},ids=a=>(a||[]).map(x=>x.pid),
-  lines=a=>(a||[]).map(x=>`${x.pos?x.pos+" ":""}${x.no??""} ${x.nama}`.trim()).join("\n"),PL=m.pelatih||{},stx=(m.statistik||[]).map(z=>`${z.n}: ${us?z.h:z.a}-${us?z.a:z.h}`).join("\n");
+  lines=a=>(a||[]).map(x=>`${x.pos?x.pos+" ":""}${x.no??""} ${x.nama}`.trim()).join("\n"),PL=m.pelatih||{},FM=m.formasi||{},FL=["4-4-2","4-3-3","4-2-3-1","4-1-4-1","4-5-1","4-4-1-1","4-3-2-1","3-5-2","3-4-3","3-4-1-2","5-3-2","5-4-1"],fo=v=>`<option value="">— belum dipilih —</option>${(v&&!FL.includes(v)?[v].concat(FL):FL).map(z=>`<option ${z===v?"selected":""}>${z}</option>`).join("")}`,PO=(id,v)=>`<select data-pos="${id}">${Object.keys(PT.POS).map(k=>`<option value="${k}" ${k===v?"selected":""}>${k}</option>`).join("")}</select>`,stx=(m.statistik||[]).map(z=>`${z.n}: ${us?z.h:z.a}-${us?z.a:z.h}`).join("\n");
   T().innerHTML=`<div class="box"><h3>${ed>=0?"Edit":"Tambah"} pertandingan</h3>
   ${inp("md","Tanggal","date",m.date)}<label>Penanda laga<select id="rj">${["","Pekan","Hari pertandingan","Babak","Leg"].map(z=>`<option value="${z}" ${(m.ronde||{}).j===z?"selected":""}>${z||"— tidak ada —"}</option>`).join("")}</select></label>${inp("rv","Isi penanda (contoh: 12, atau Perempat final)","text",(m.ronde||{}).v)}${inp("mt","Jam kick off","time",m.time)}${inp("mv","Venue","text",m.venue)}<label>Nama lawan (logo diatur di tab Klub)<input id="ml" list="dl" value="${E(m.home?(us?m.away:m.home):"")}"></label>
   <label>Persatu Tuban main di<select id="mk"><option value="home" ${us?"selected":""}>Kandang</option><option value="away" ${!us?"selected":""}>Tandang</option></select></label>
@@ -117,8 +117,8 @@ Jadwal(){
   ${inp("em","Menit","number")}<label>Pemain Persatu (yang masuk, jika pergantian)<select id="ep"><option value="">-</option>${ro}</select></label>
   ${inp("en","Nama pemain lawan (jika tim lawan)")}${inp("ex","Assist (gol) / pemain keluar (pergantian)")}
   <button class="btn s" id="ea">Tambah kejadian</button><div id="evl"></div></div>
-  <div class="box"><h3>Line-up Persatu</h3>${R.map(p=>`<div class="row"><span>${p.no} ${E(p.nama)}</span><select data-lu="${p.id}"><option value="">-</option><option value="S" ${ids(mine.start).includes(p.id)&&!(mine.start.find(z=>z.pid===p.id)||{}).kapten?"selected":""}>Starter</option><option value="K" ${(mine.start||[]).some(z=>z.pid===p.id&&z.kapten)?"selected":""}>Starter (Kapten)</option><option value="C" ${ids(mine.subs).includes(p.id)?"selected":""}>Cadangan</option></select></div>`).join("")}</div>
-  <div class="box"><h3>Line-up lawan</h3><label>Starter (satu per baris: no nama; boleh diawali posisi GK/DF/MF/FW, contoh: DF 5 Budi)<textarea id="ls">${E(lines(th.start))}</textarea></label><label>Cadangan<textarea id="lc">${E(lines(th.subs))}</textarea></label></div>
+  <div class="box"><h3>Line-up Persatu</h3><label>Formasi Persatu<select id="fp">${fo(FM[sd])}</select></label><small>Pilih status pemain, lalu posisinya di laga ini (GK/DF/MF/FW). Jumlah posisi harus cocok dengan formasi (contoh 4-3-3: 1 GK, 4 DF, 3 MF, 3 FW).</small>${R.map(p=>`<div class="row"><span>${p.no} ${E(p.nama)}</span>${PO(p.id,((mine.start||[]).find(z=>z.pid===p.id)||{}).pos||p.pos)}<select data-lu="${p.id}"><option value="">-</option><option value="S" ${ids(mine.start).includes(p.id)&&!(mine.start.find(z=>z.pid===p.id)||{}).kapten?"selected":""}>Starter</option><option value="K" ${(mine.start||[]).some(z=>z.pid===p.id&&z.kapten)?"selected":""}>Starter (Kapten)</option><option value="C" ${ids(mine.subs).includes(p.id)?"selected":""}>Cadangan</option></select></div>`).join("")}</div>
+  <div class="box"><h3>Line-up lawan</h3><label>Formasi lawan<select id="fl">${fo(FM[od])}</select></label><label>Starter (satu per baris: no nama; boleh diawali posisi GK/DF/MF/FW, contoh: DF 5 Budi)<textarea id="ls">${E(lines(th.start))}</textarea></label><label>Cadangan<textarea id="lc">${E(lines(th.subs))}</textarea></label></div>
   <button class="btn" id="msv">Terapkan pertandingan</button> <button class="btn s" id="mc">Batal</button>`;
   const ic={gol:"⚽",kuning:"🟨",merah:"🟥",ganti:"🔁"},
   evl=()=>{$("#evl").innerHTML=EV.map((e,i)=>({e,i})).sort((a,b)=>a.e.min-b.e.min).map(({e,i})=>`<div>${e.min}' ${ic[e.type]} ${e.team==="kita"?"Persatu":"Lawan"}: ${E(e.nama||e.masuk)}${e.assist?" (assist "+E(e.assist)+")":""}${e.keluar?" (keluar "+E(e.keluar)+")":""} <button class="btn s" data-d="${i}">x</button></div>`).join("")||"<small>Belum ada</small>"};
@@ -135,14 +135,21 @@ Jadwal(){
     const kand=f("mk")==="home",s=kand?"home":"away",o2=kand?"away":"home",lw=f("ml"),per={};
     f("mp").split("\n").forEach(l=>{const i=l.indexOf(":");if(i>0)per[l.slice(0,i).trim()]=l.slice(i+1).trim()});
     const sel=v=>[...document.querySelectorAll("[data-lu]")].filter(x=>x.value&&v.includes(x.value)).map(x=>({p:R.find(p=>p.id===x.dataset.lu),k:x.value==="K"})),
-    mp=(z,sub)=>{const p=z.p,o={no:p.no,nama:p.nama,pid:p.id,pos:p.pos};if(z.k)o.kapten=true;if(sub)o.masuk=EV.some(e=>e.type==="ganti"&&e.team==="kita"&&e.pid===p.id);return o},
+    mp=(z,sub)=>{const p=z.p,ps=document.querySelector(`[data-pos="${p.id}"]`),o={no:p.no,nama:p.nama,pid:p.id,pos:ps?ps.value:p.pos};if(z.k)o.kapten=true;if(sub)o.masuk=EV.some(e=>e.type==="ganti"&&e.team==="kita"&&e.pid===p.id);return o},
     ln=t=>f(t).split("\n").map(x=>x.trim()).filter(Boolean).map(x=>{const y=x.match(/^(?:(GK|DF|MF|FW)\s+)?(?:(\d+)\s+)?(.+)$/i),o={nama:y[3]};if(y[2])o.no=+y[2];if(y[1])o.pos=y[1].toUpperCase();return o});
+    const fP=f("fp"),fL=f("fl"),
+    chk=(a,fm,nmT)=>{if(!fm||!a.length)return"";if(a.length!==11)return nmT+": formasi "+fm+" butuh 11 starter (sekarang "+a.length+")";
+      if(a.some(x=>!x.pos))return"";const F=fm.split("-").map(Number),n=k=>a.filter(x=>x.pos===k).length,want={GK:1,DF:F[0],FW:F[F.length-1],MF:F.slice(1,-1).reduce((x,y)=>x+y,0)};
+      const bad=Object.keys(want).filter(k=>n(k)!==want[k]);return bad.length?nmT+": formasi "+fm+" butuh "+Object.keys(want).map(k=>want[k]+" "+k).join(", ")+" (sekarang "+Object.keys(want).map(k=>n(k)+" "+k).join(", ")+")":""},
+    er=chk(sel("SK").map(z=>mp(z)),fP,"Persatu")||chk(ln("ls"),fL,"Lawan");
+    if(er)return toast(er,1);
     const o={id:ed>=0?S.matches[ed].id:Math.max(0,...S.matches.map(x=>x.id))+1,date:f("md"),time:f("mt"),home:kand?PT.CLUB:lw,away:kand?lw:PT.CLUB,venue:f("mv"),
       hs:f("mh")===""?null:+f("mh"),as:f("ma")===""?null:+f("ma"),perangkat:per,
       events:EV.map(e=>({...e,team:e.team==="kita"?s:o2})),
       lineup:{[s]:{start:sel("SK").map(z=>mp(z)),subs:sel("C").map(z=>mp(z,1))},[o2]:{start:ln("ls"),subs:ln("lc")}}};
     if(f("mr"))o.report=f("mr");if(f("mkp"))o.kompetisi=f("mkp");if(f("rj")&&f("rv"))o.ronde={j:f("rj"),v:f("rv")};
     const pel={};if(f("mpl"))pel[s]=f("mpl");if(f("mpo"))pel[o2]=f("mpo");if(Object.keys(pel).length)o.pelatih=pel;
+    const frm={};if(fP)frm[s]=fP;if(fL)frm[o2]=fL;if(Object.keys(frm).length)o.formasi=frm;
     const stt=f("mst").split("\n").map(l=>{const i=l.lastIndexOf(":");if(i<1)return null;const v=l.slice(i+1).split("-").map(parseFloat);if(v.length<2||v.some(isNaN))return null;return{n:l.slice(0,i).trim(),h:kand?v[0]:v[1],a:kand?v[1]:v[0]}}).filter(Boolean);if(stt.length)o.statistik=stt;
     ed>=0?S.matches[ed]=o:S.matches.push(o);ed=null;draw();toast("Diterapkan. Tekan 'Simpan jadwal' agar tampil di situs.")}},
 
