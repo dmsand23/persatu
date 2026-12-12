@@ -1,4 +1,30 @@
 {
   "cleanUrls": true,
-  "rewrites": [ { "source": "/img/:f", "destination": "/api/img?f=:f" } ]
+  "redirects": [
+    { "source": "/jadwal", "destination": "/fixtures", "permanent": false },
+    { "source": "/pertandingan", "destination": "/fixtures", "permanent": false },
+    { "source": "/matchs", "destination": "/fixtures", "permanent": false },
+    { "source": "/matches", "destination": "/fixtures", "permanent": false },
+    { "source": "/pemain", "destination": "/players", "permanent": false },
+    { "source": "/statistik", "destination": "/stats", "permanent": false },
+    { "source": "/arsip", "destination": "/archive", "permanent": false },
+    { "source": "/sejarah", "destination": "/history", "permanent": false },
+    { "source": "/tentang", "destination": "/about", "permanent": false },
+    { "source": "/berita", "destination": "/news", "permanent": false },
+    { "source": "/pemain/:slug", "destination": "/players/:slug", "permanent": false },
+    { "source": "/pertandingan/:slug", "destination": "/matches/:slug", "permanent": false },
+    { "source": "/matchs/:slug", "destination": "/matches/:slug", "permanent": false }
+  ],
+  "rewrites": [
+    { "source": "/img/:f", "destination": "/api/img?f=:f" },
+    { "source": "/fixtures", "destination": "/jadwal.html" },
+    { "source": "/players", "destination": "/pemain.html" },
+    { "source": "/players/:slug", "destination": "/player.html" },
+    { "source": "/matches/:slug", "destination": "/match.html" },
+    { "source": "/stats", "destination": "/statistik.html" },
+    { "source": "/archive", "destination": "/arsip.html" },
+    { "source": "/history", "destination": "/sejarah.html" },
+    { "source": "/about", "destination": "/tentang.html" }
+  ],
+  "functions": { "api/assets.js": { "includeFiles": "assets/**" } }
 }
