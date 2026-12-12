@@ -17,17 +17,20 @@ tm=t=>`<div class="tm">${lg(nm[t])}<b>${E(nm[t])}</b></div>`,
 win=played?(m.hs===m.as?["SERI","d"]:((us==="home"?m.hs>m.as:m.as>m.hs)?["MENANG","w"]:["KALAH","l"])):null,
 gl=t=>ev.filter(e=>e.type==="gol"&&e.team===t).map(e=>`<div><b>${e.min}'</b> ${E(e.nama)}</div>`).join(""),
 cd=(n,t)=>({y:ev.some(e=>e.team===t&&e.type==="kuning"&&e.nama===n),r:ev.some(e=>e.team===t&&e.type==="merah"&&e.nama===n)}),
-pl=(x,t)=>{const c=cd(x.nama,t);return `<div class="pl"><div class="av">${x.foto?`<img src="${E(x.foto)}" alt="" onerror="this.remove()">`:""}<span>${x.no??""}</span></div>${c.y?'<i class="cd y"></i>':""}${c.r?'<i class="cd r"></i>':""}${x.kapten?'<u class="cap">C</u>':""}${x.no!=null?`<em>${x.no}</em>`:""}<b>${E(x.nama)}</b></div>`},
+pl=(x,t,st)=>{const c=cd(x.nama,t);return `<div class="pl"${st?` style="${st}"`:""}><div class="av">${x.foto?`<img src="${E(x.foto)}" alt="" onerror="this.remove()">`:""}<span>${x.no??""}</span></div>${c.y?'<i class="cd y"></i>':""}${c.r?'<i class="cd r"></i>':""}${x.kapten?'<u class="cap">C</u>':""}${x.no!=null?`<em>${x.no}</em>`:""}<b>${E(x.nama)}</b></div>`},
 lu=(t,rev)=>{const L=(m.lineup||{})[t]||{};if(!(L.start||[]).length&&!(L.subs||[]).length)return"";
   const S=(L.start||[]).map(x=>{const r=x.pid&&R[x.pid];return{...x,pos:x.pos||(r?r.pos:""),foto:r?r.foto:""}}),G=["GK","DF","MF","FW"],
   fm=(m.formasi||{})[t],F=fm?fm.split("-").map(Number):null,out=S.filter(x=>x.pos!=="GK"),rest=S.filter(x=>!G.includes(x.pos));let rows;const lat=x=>{const c=x.sub||"";return /^(RWB|RB|RM|RW)$/.test(c)?0:/^R/.test(c)?1:/^(LWB|LB|LM|LW)$/.test(c)?4:/^L/.test(c)?3:2},lr=x=>-lat(x),dpt=x=>{const c=x.sub||"";return x.pos==="FW"?(c==="SS"?0:/CF/.test(c)?1:2):/DM/.test(c)?0:/CM/.test(c)?1:/AM/.test(c)?3:/^[RL]M$/.test(c)?2:1.5},srt=l=>l.slice().sort((a,b)=>lr(a)-lr(b));
   if(F&&!rest.length&&F.reduce((a,b)=>a+b,0)===out.length){const o=G.slice(1).flatMap(g=>out.filter(x=>x.pos===g).sort((a,b)=>g==="DF"?0:dpt(a)-dpt(b)));let i=0;const mid=F.length-2;
     rows=[[POSN.GK,S.filter(x=>x.pos==="GK")]].concat(F.map(n=>{const l=o.slice(i,i+=n),c=k=>l.filter(x=>x.pos===k).length,ps=["DF","MF","FW"].sort((a,b)=>c(b)-c(a))[0],all=v=>l.length&&l.every(x=>(x.sub||"").includes(v));return[ps==="DF"?"Belakang":ps==="FW"?"Penyerang":all("DM")?"Gelandang Bertahan":all("AM")?"Gelandang Serang":"Gelandang",srt(l)]}))}
   else{rows=G.map(g=>[POSN[g],srt(S.filter(x=>x.pos===g))]);if(rest.length)rows.push(["Susunan pemain",rest])}
+  const XM=[12,31,50,69,88],fw=x=>({RWB:1,LWB:1,RB:.4,LB:.4,SW:-1,RDM:-1,DM:-1,LDM:-1,RM:.3,LM:.3,RAM:1,AM:1,LAM:1,SS:-1,RCF:.5,CF:.5,LCF:.5,RST:.5,ST:.5,LST:.5})[x.sub]||0,dy=x=>Math.round((rev?-1:1)*fw(x)*16),
+  row=(l,rv,t)=>{const ab=l.length>1&&l.every(x=>x.sub)&&new Set(l.map(lat)).size===l.length;
+    return ab?`<div class="pp pz">${l.map(x=>pl(x,t,`left:${XM[rv?4-lat(x):lat(x)]}%;transform:translate(-50%,${dy(x)}px)`)).join("")}</div>`:`<div class="pp">${l.map(x=>pl(x,t,dy(x)?`transform:translateY(${dy(x)}px)`:"")).join("")}</div>`};
   const rr=rows.filter(r=>r[1].length);if(rev&&!rest.length)rr.reverse();if(!rev&&!rest.length)rr.forEach(r=>r[1]=r[1].slice().reverse());
   const co=(m.pelatih||{})[t];
   return `<div class="lu"><div class="lu-h"><b>${E(nm[t])}</b>${fm?`<small>${E(fm)}</small>`:""}${co?`<span>Pelatih : ${E(co)}</span>`:""}</div>
-  <div class="pitch">${rr.map(([n,l])=>`<div class="pr"><span class="pn">${n}</span><div class="pp">${l.map(x=>pl(x,t)).join("")}</div></div>`).join("")}</div>
+  <div class="pitch">${rr.map(([n,l])=>`<div class="pr">${row(l,rev,t)}</div>`).join("")}</div>
   ${(L.subs||[]).length?`<div class="bench"><h4>Cadangan</h4><div class="bn">${L.subs.map(x=>{const g=ev.find(e=>e.type==="ganti"&&e.team===t&&e.masuk===x.nama);return `<div><s>${x.no??""}</s><span>${E(x.nama)}</span>${g?`<small>▲ ${g.min}'</small>`:""}</div>`}).join("")}</div></div>`:""}</div>`};
 let h=0,w=0;
 const tl=ev.map(e=>{let sc="";if(e.type==="gol"){e.team==="home"?h++:w++;sc=`<span>${h}:${w}</span>`}
